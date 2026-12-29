@@ -1,12 +1,14 @@
 import { useQuery } from "convex/react";
 import { useId, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { AnswerProposal } from "./AnswerProposal";
 import { countOf } from "./lib/words";
 import { ObjectSummary } from "./ObjectSummary";
 import type { FamilyObject } from "./ObjectsOnTable";
 import { OwnCheckCard, WouldAnyoneSwap } from "./ProposalCheck";
+import type { Family } from "./useFamily";
 
-export function ProposalPage({ secret }: { secret: string }) {
+export function ProposalPage({ secret, family }: { secret: string; family: Family }) {
   const proposal = useQuery(api.proposals.current, { secret });
   const ownCheck = useQuery(api.proposals.ownCheck, { secret });
   const [isCheckShown, setIsCheckShown] = useState(false);
@@ -23,10 +25,23 @@ export function ProposalPage({ secret }: { secret: string }) {
 
   return (
     <>
-      <p>
-        This is a suggestion to accept or to talk about, not a legal decision. It weighs what
-        matters to each of you equally.
-      </p>
+      {family.state === "settled" ? (
+        <p>
+          All of you have accepted this. It is an agreement within your family, not a legal
+          decision.
+        </p>
+      ) : (
+        <p>
+          This is a suggestion to accept or to talk about, not a legal decision. It weighs what
+          matters to each of you equally.
+        </p>
+      )}
+      {family.hasReopened && (
+        <p>
+          This is your family’s second proposal. It replaced the first when{" "}
+          {family.siblings.find(({ isStarter }) => isStarter)?.name} let everyone choose again.
+        </p>
+      )}
       {proposal.wasTieBroken && (
         <p className="note">
           More than one way of sharing was equally good, so a coin flip chose between them.
@@ -57,6 +72,15 @@ export function ProposalPage({ secret }: { secret: string }) {
           note="Nobody gave these any points. You could give them away, or decide together."
           objects={find(proposal.unchosenObjectIds)}
           secret={secret}
+        />
+      )}
+      {family.state === "proposed" && (
+        // The key drops a half-given answer when another Proposal takes this one's place.
+        <AnswerProposal
+          key={proposal.id}
+          family={family}
+          secret={secret}
+          proposalId={proposal.id}
         />
       )}
     </>

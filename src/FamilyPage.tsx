@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ChoosePoints } from "./ChoosePoints";
 import { Countdown } from "./Countdown";
+import { listOf, peopleOf } from "./lib/words";
 import { ObjectsOnTable } from "./ObjectsOnTable";
 import { focusPageHeading, PageHeading } from "./PageHeading";
 import { PrivateLink } from "./PrivateLink";
@@ -65,17 +66,18 @@ function Stage({ family, secret, isOwnPlace, onClaim, children: people }: StageP
       // Whoever sent the link could read the Points, so nothing goes in before the answer.
       return (
         <>
-          {warning || <ChoosePoints secret={secret} siblingCount={family.siblings.length} />}
+          {warning || <ChoosePoints secret={secret} family={family} />}
           {people}
         </>
       );
     case "revealing":
       return <Countdown />;
     case "proposed":
+    case "settled":
       return (
         <>
           {warning}
-          <ProposalPage secret={secret} />
+          <ProposalPage secret={secret} family={family} />
           {people}
         </>
       );
@@ -92,7 +94,9 @@ function leadFor(family: Family): string {
     case "revealing":
       return "Everyone has sealed their points. The proposal opens in a few seconds.";
     case "proposed":
-      return "Here is one way to share things out.";
+      return whoHasAnswered(family);
+    case "settled":
+      return "Everyone has accepted. It’s settled.";
   }
 }
 
@@ -105,10 +109,23 @@ function whoIsMissing({ siblings }: Family): string {
   return absent.length === 0 ? "Everyone is here." : `Waiting for ${namesOf(absent)}.`;
 }
 
-function whoIsChoosing({ siblings }: Family): string {
+function whoIsChoosing({ siblings, hasReopened }: Family): string {
   const choosing = siblings.filter((sibling) => !sibling.hasSealed);
-  if (choosing.some((sibling) => sibling.isYou)) return "It’s time to choose, in private.";
+  if (choosing.some((sibling) => sibling.isYou)) {
+    const starter = siblings.find((sibling) => sibling.isStarter);
+    return hasReopened
+      ? `${starter?.name} has let everyone choose again. It’s time to choose, in private.`
+      : "It’s time to choose, in private.";
+  }
   return `Waiting for ${namesOf(choosing)} to seal.`;
+}
+
+function whoHasAnswered({ siblings }: Family): string {
+  const asking = siblings.filter(({ answer }) => answer === "talk");
+  if (asking.length > 0) return `${listOf(peopleOf(asking))} would like to talk.`;
+  const missing = siblings.filter(({ answer }) => answer === null);
+  if (missing.length === siblings.length) return "Here is one way to share things out.";
+  return `Waiting for ${new Intl.ListFormat("en").format(peopleOf(missing))} to answer.`;
 }
 
 function namesOf(siblings: readonly Sibling[]): string {
@@ -154,7 +171,7 @@ function SentLinkWarning({ isChoiceAhead, onClaim }: WarningProps) {
         what you choose.{" "}
         {isChoiceAhead
           ? "Ask for a new invite before you choose anything."
-          : "Ask for a new invite, which erases your points but keeps the proposal."}
+          : "Ask for a new invite, which erases your points and answer but keeps the proposal."}
       </p>
       <button type="button" className="quiet" onClick={claim}>
         I saved it myself
@@ -202,6 +219,7 @@ function People({ family, secret, invites, onReplace }: PeopleProps) {
           {sibling.wasReplacedAfterJoining && (
             <p className="note">
               {starter?.name} replaced this link after {sibling.name} had joined.
+              {sibling.answer && " This answer came from the new link."}
             </p>
           )}
           {(sibling.isYou || youAreStarter) && (
@@ -220,19 +238,26 @@ function People({ family, secret, invites, onReplace }: PeopleProps) {
 
 function statusOf(sibling: Sibling, state: Family["state"]): string {
   if (!sibling.hasJoined) return "Not here yet";
-  if (state !== "choosing") return "Joined";
-  return sibling.hasSealed ? "Sealed" : "Choosing";
+  if (state === "choosing") return sibling.hasSealed ? "Sealed" : "Choosing";
+  if (state !== "proposed" && state !== "settled") return "Joined";
+  if (sibling.answer === null) return "No answer yet";
+  return sibling.answer === "accepted" ? "Accepted" : "Would like to talk";
+}
+
+function isDone(sibling: Sibling, state: Family["state"]): boolean {
+  if (state === "choosing") return sibling.hasSealed;
+  if (state === "proposed" || state === "settled") return sibling.answer === "accepted";
+  return sibling.hasJoined;
 }
 
 function Person({ sibling, state }: { sibling: Sibling; state: Family["state"] }) {
-  const isDone = state === "choosing" ? sibling.hasSealed : sibling.hasJoined;
   return (
     <div className="row">
       <h2>
         {sibling.name}
         {sibling.isYou && <span className="note"> (you)</span>}
       </h2>
-      <span className={isDone ? "tag done" : "tag"}>
+      <span className={isDone(sibling, state) ? "tag done" : "tag"}>
         {statusOf(sibling, state)}
       </span>
     </div>

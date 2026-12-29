@@ -2,7 +2,7 @@
 import { register as registerRateLimiter } from "@convex-dev/rate-limiter/test";
 import { convexTest, type TestConvex } from "convex-test";
 import { ConvexError } from "convex/values";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import schema from "./schema";
@@ -81,6 +81,38 @@ export function on(ids: ObjectIds, points: Partial<Record<ObjectName, number>>) 
   return Object.fromEntries(
     Object.entries(points).map(([name, value]) => [ids[name as ObjectName], value]),
   ) as Record<Id<"objects">, number>;
+}
+
+type Kept = Parameters<typeof on>[1];
+
+/** Everyone wants something different, and nobody wants the lamp. */
+export const EASY = {
+  Ana: { Clock: 50, Piano: 30, Ring: 20 },
+  Ben: { Clock: 30, Piano: 50, Ring: 20 },
+  Cleo: { Clock: 25, Piano: 25, Ring: 50 },
+};
+
+export async function seal(t: Backend, secrets: Secrets, ids: ObjectIds, name: string, points: Kept) {
+  await t.mutation(api.points.seal, { secret: secrets[name]!, points: on(ids, points) });
+}
+
+export async function sealedFamily(choices: Record<string, Kept> = EASY) {
+  const family = await choosingFamily(Object.keys(choices));
+  for (const [name, points] of Object.entries(choices)) {
+    await seal(family.t, family.secrets, family.ids, name, points);
+  }
+  return family;
+}
+
+/** Needs fake timers. */
+export async function waitForReveal(t: Backend) {
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+}
+
+export async function revealedFamily(choices: Record<string, Kept> = EASY) {
+  const family = await sealedFamily(choices);
+  await waitForReveal(family.t);
+  return family;
 }
 
 type PublicQuery = { isQuery?: boolean; isPublic?: boolean };

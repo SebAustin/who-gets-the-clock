@@ -28,6 +28,8 @@ export class SharedBackend {
   private readonly t = newBackend();
   private readonly listeners = new Set<() => Promise<void>>();
   queryFailure: Error | null = null;
+  /** While true, phones hear nothing new. */
+  isAsleep = false;
 
   async query(fn: FunctionReference<"query">, args: Args): Promise<unknown> {
     if (this.queryFailure) throw this.queryFailure;
@@ -66,6 +68,7 @@ export class SharedBackend {
   }
 
   private async push(): Promise<void> {
+    if (this.isAsleep) return;
     await Promise.all([...this.listeners].map((notify) => notify()));
     await new Promise((resolve) => setTimeout(resolve, 0));
   }

@@ -1,17 +1,25 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-/** In this order. A later ticket adds: settled. */
+/** In this order, except that one Reopening leads from `proposed` back to `choosing`. */
 export const familyState = v.union(
   v.literal("gathering"),
   v.literal("choosing"),
   v.literal("revealing"),
   v.literal("proposed"),
+  v.literal("settled"),
 );
+
+/** Asking to talk is the gentle way to say no. */
+export const siblingAnswer = v.union(v.literal("accepted"), v.literal("talk"));
 
 export default defineSchema({
   families: defineTable({
     state: familyState,
+    /** Set for good by the one Reopening. */
+    reopenedAt: v.optional(v.number()),
+    /** Set for good when everyone has accepted, even if a replaced link opens it again. */
+    settledAt: v.optional(v.number()),
   }),
   siblings: defineTable({
     familyId: v.id("families"),
@@ -26,6 +34,8 @@ export default defineSchema({
     linkReplacedAt: v.optional(v.number()),
     /** Set when they seal their Points. All that others ever learn about them. */
     sealedAt: v.optional(v.number()),
+    /** To the current Proposal. Everyone sees it. */
+    answer: v.optional(siblingAnswer),
   })
     .index("by_family", ["familyId", "position"])
     .index("by_link_hash", ["linkHash"]),

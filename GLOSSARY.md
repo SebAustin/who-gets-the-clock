@@ -54,6 +54,10 @@ _Avoid_: Fair, equal
 What remains when a Proposal is not Envy-free: a Sibling who prefers another Share, and the Object that causes it.
 _Avoid_: Conflict, unfairness, error
 
+**Settled**:
+The state of a Family once every Sibling has accepted the Proposal. It is an agreement between them, not a legal decision.
+_Avoid_: Closed, final, won
+
 **Reopening**:
 The one chance a Family has, after someone asks to talk, to change their Points and receive a new Proposal.
 _Avoid_: Retry, appeal, round two

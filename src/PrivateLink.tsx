@@ -156,7 +156,11 @@ function whatReplacingDoes({ name, isYou, hasJoined }: Sibling): string {
 
 function whatHappensToPoints({ name, isYou, hasJoined }: Sibling, state: Family["state"]) {
   if (isYou || !hasJoined || state === "gathering") return null;
-  return state === "choosing"
-    ? `${name}’s points will be erased, so they will need to choose again.`
-    : `${name}’s points will be erased. The proposal stays as it is.`;
+  if (state === "choosing") {
+    return `${name}’s points will be erased, so they will need to choose again.`;
+  }
+  const effect = `${name}’s points and answer will be erased. The proposal stays as it is.`;
+  return state === "settled"
+    ? `${effect} It will no longer be settled until ${name} accepts again, but nobody can replace it.`
+    : effect;
 }

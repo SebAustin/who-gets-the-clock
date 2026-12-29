@@ -9,13 +9,14 @@ import {
   requireStarter,
   siblingsOf,
 } from "./lib/access";
+import { clearAnswer } from "./answers";
 import { erasePoints } from "./lib/keptPoints";
 import { MAX_NAME_LENGTH, MAX_SIBLINGS, MIN_SIBLINGS } from "./lib/limits";
 import { nameKey, tidyText } from "./lib/names";
 import { limitStarting } from "./lib/rateLimits";
 import { refuse } from "./lib/refuse";
 import { hashSecret, newSecret } from "./lib/secrets";
-import { familyState } from "./schema";
+import { familyState, siblingAnswer } from "./schema";
 
 /**
  * Starts a Family. The first name is the starter's, who gets a personal link. The others get
@@ -54,6 +55,7 @@ const siblingView = v.object({
   isStarter: v.boolean(),
   hasJoined: v.boolean(),
   hasSealed: v.boolean(),
+  answer: v.union(v.null(), siblingAnswer),
   wasReplacedAfterJoining: v.boolean(),
 });
 
@@ -66,6 +68,9 @@ export const view = query({
     v.object({
       kind: v.literal("family"),
       state: familyState,
+      hasReopened: v.boolean(),
+      /** Whether everyone had accepted, now or before a link was replaced. */
+      wasSettled: v.boolean(),
       siblings: v.array(siblingView),
     }),
   ),
@@ -83,6 +88,8 @@ export const view = query({
     return {
       kind: "family" as const,
       state: family.state,
+      hasReopened: family.reopenedAt !== undefined,
+      wasSettled: family.settledAt !== undefined,
       siblings: siblings.map((sibling) => ({
         id: sibling._id,
         name: sibling.name,
@@ -90,6 +97,7 @@ export const view = query({
         isStarter: isStarter(sibling),
         hasJoined: hasJoined(sibling),
         hasSealed: sibling.sealedAt !== undefined,
+        answer: sibling.answer ?? null,
         wasReplacedAfterJoining: sibling.linkReplacedAt !== undefined,
       })),
     };
@@ -113,8 +121,9 @@ export const join = mutation({
 
 /**
  * Stops a Sibling's link at once, on every phone. The starter's own is swapped for a new
- * personal link. Anyone else gets a new invite and loses their Points, which the new link must
- * never show. A Proposal already made stands. If they had joined, everyone can see that it was replaced.
+ * personal link. Anyone else gets a new invite and loses their answer, and their Points, which
+ * the new link must never show. A Proposal already made stands. If they had joined, everyone
+ * can see that it was replaced.
  */
 export const replaceLink = mutation({
   args: { secret: v.string(), siblingId: v.id("siblings") },
@@ -128,7 +137,10 @@ export const replaceLink = mutation({
 
     const secret = newSecret();
     const isOwnLink = sibling._id === starter._id;
-    if (!isOwnLink) await erasePoints(ctx, sibling._id);
+    if (!isOwnLink) {
+      await erasePoints(ctx, sibling._id);
+      await clearAnswer(ctx, sibling);
+    }
     await ctx.db.patch("siblings", sibling._id, {
       linkHash: await hashSecret(secret),
       ...(isOwnLink ? {} : { joinedAt: undefined, sealedAt: undefined }),

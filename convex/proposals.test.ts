@@ -3,26 +3,20 @@ import { api } from "./_generated/api";
 import {
   type Backend,
   choosingFamily,
+  EASY,
   everythingSeen,
   fillTable,
   joinedFamily,
   newBackend,
-  type ObjectIds,
   on,
   openFamily,
   refusal,
-  type Secrets,
+  revealedFamily,
+  seal,
+  sealedFamily,
   siblingId,
+  waitForReveal,
 } from "./testkit.helpers";
-
-type Kept = Parameters<typeof on>[1];
-
-/** Everyone wants something different, and nobody wants the lamp. */
-const EASY = {
-  Ana: { Clock: 50, Piano: 30, Ring: 20 },
-  Ben: { Clock: 30, Piano: 50, Ring: 20 },
-  Cleo: { Clock: 25, Piano: 25, Ring: 50 },
-};
 
 /** Cleo gets the ring, worth 30 to her, but would rather have Ana's clock and piano, worth 45. */
 const ONE_GAP = {
@@ -38,34 +32,12 @@ const TWO_GAPS = {
   Cleo: { Clock: 25, Piano: 40, Ring: 25, Lamp: 10 },
 };
 
-async function seal(t: Backend, secrets: Secrets, ids: ObjectIds, name: string, points: Kept) {
-  await t.mutation(api.points.seal, { secret: secrets[name]!, points: on(ids, points) });
-}
-
-async function sealedFamily(choices: Record<string, Kept> = EASY) {
-  const family = await choosingFamily(Object.keys(choices));
-  for (const [name, points] of Object.entries(choices)) {
-    await seal(family.t, family.secrets, family.ids, name, points);
-  }
-  return family;
-}
-
-async function waitForReveal(t: Backend) {
-  await t.finishAllScheduledFunctions(vi.runAllTimers);
-}
-
 async function proposal(t: Backend, secret: string) {
   return await t.query(api.proposals.current, { secret });
 }
 
 async function ownCheck(t: Backend, secret: string) {
   return await t.query(api.proposals.ownCheck, { secret });
-}
-
-async function revealedFamily(choices: Record<string, Kept>) {
-  const family = await sealedFamily(choices);
-  await waitForReveal(family.t);
-  return family;
 }
 
 async function stored(t: Backend) {
@@ -167,6 +139,7 @@ describe("the Proposal", () => {
     const seen = await proposal(t, secrets.Ben!);
 
     expect(seen).toEqual({
+      id: expect.any(String),
       shares: [
         { siblingId: expect.any(String), name: "Ana", isYou: false, objectIds: [ids.Clock] },
         { siblingId: expect.any(String), name: "Ben", isYou: true, objectIds: [ids.Piano] },

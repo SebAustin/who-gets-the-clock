@@ -4,6 +4,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalMutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { findCaller, objectsOf, siblingsOf } from "./lib/access";
 import { pointsOf } from "./lib/keptPoints";
+import { proposalOf } from "./lib/keptProposals";
 import { REVEAL_SECONDS } from "./lib/limits";
 import { newSeed } from "./lib/secrets";
 import { findGap, proposeSplit, scoreShares } from "./lib/split";
@@ -14,6 +15,8 @@ export const current = query({
   returns: v.union(
     v.null(),
     v.object({
+      /** To say which Proposal an answer is about. */
+      id: v.id("proposals"),
       shares: v.array(
         v.object({
           siblingId: v.id("siblings"),
@@ -34,6 +37,7 @@ export const current = query({
     const { caller, proposal } = revealed;
     const siblings = await siblingsOf(ctx, caller.familyId);
     return {
+      id: proposal._id,
       shares: proposal.shares.map(({ siblingId, objectIds }) => ({
         siblingId,
         name: siblings.find((sibling) => sibling._id === siblingId)?.name ?? "",
@@ -79,22 +83,23 @@ export const ownCheck = query({
 async function findRevealed(ctx: QueryCtx, secret: string) {
   const caller = await findCaller(ctx, secret);
   if (!caller) return null;
-  const family = await ctx.db.get("families", caller.familyId);
-  if (family?.state !== "proposed") return null;
-  const proposal = await ctx.db
-    .query("proposals")
-    .withIndex("by_family", (q) => q.eq("familyId", family._id))
-    .unique();
-  return proposal && { caller, proposal };
+  const found = await proposalOf(ctx, caller.familyId);
+  return found && { caller, proposal: found.proposal };
 }
 
-/** The Reveal. Every phone hears of it at once, so none of their clocks matter. */
+/**
+ * The Reveal. Every phone hears of it at once, so none of their clocks matter. Does nothing for
+ * a Proposal that a Reopening has since removed.
+ */
 export const reveal = internalMutation({
-  args: { familyId: v.id("families") },
+  args: { familyId: v.id("families"), proposalId: v.id("proposals") },
   returns: v.null(),
-  handler: async (ctx, { familyId }) => {
-    const family = await ctx.db.get("families", familyId);
-    if (family?.state === "revealing") {
+  handler: async (ctx, { familyId, proposalId }) => {
+    const [family, proposal] = await Promise.all([
+      ctx.db.get("families", familyId),
+      ctx.db.get("proposals", proposalId),
+    ]);
+    if (family?.state === "revealing" && proposal) {
       await ctx.db.patch("families", familyId, { state: "proposed" });
     }
     return null;
@@ -125,7 +130,7 @@ export async function proposeOnceAllSealed(
     objectIds: objects.map((object) => object._id),
     seed,
   });
-  await ctx.db.insert("proposals", {
+  const proposalId = await ctx.db.insert("proposals", {
     familyId,
     seed,
     shares: split.shares,
@@ -136,5 +141,6 @@ export async function proposeOnceAllSealed(
       .filter((id) => gaps.some((gap) => gap.objectId === id)),
   });
   await ctx.db.patch("families", familyId, { state: "revealing" });
-  await ctx.scheduler.runAfter(REVEAL_SECONDS * 1000, internal.proposals.reveal, { familyId });
+  const revealed = { familyId, proposalId };
+  await ctx.scheduler.runAfter(REVEAL_SECONDS * 1000, internal.proposals.reveal, revealed);
 }

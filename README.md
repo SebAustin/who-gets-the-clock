@@ -13,6 +13,7 @@ Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.m
 3. **Choose.** Each person privately spreads 100 points over what matters to them, then seals them.
 4. **Reveal.** When the last person seals, every phone counts down and opens the same proposal: who would receive each thing, and what nobody chose.
 5. **Check.** Everyone sees whether anybody would rather have another person's share. Behind a button, each person can see what every share is worth to them, by their own points.
+6. **Answer.** Each person accepts or asks to talk, and everyone sees the answers. When all have accepted, it is settled. If someone asks to talk, the person who started can let everyone choose again, once.
 
 The proposal is a suggestion to accept or talk about, not a legal decision.
 
@@ -26,7 +27,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 
 ## Privacy, and its limits
 
-- **Points stay private, even after the reveal.** The server never sends one person's points to another. Before the reveal, tests check that nothing another family member can ask depends on your points. Afterwards everyone sees the proposal, which can hint at what others wanted.
+- **Points stay private, even after the reveal.** The server never sends one person's points to another. Before the reveal, tests check that nothing another family member can ask depends on your points. Afterwards everyone sees the proposal, which can hint at what others wanted. A second proposal hints at more, so choosing again is possible only once and everyone can see that it happened.
 - **The starter cannot use your link.** An invite works once and turns into a personal link the starter never sees.
 - **Photos need a working link.** They are checked on every request, and location details are removed on your phone first.
 - **Voices go to AssemblyAI** while someone speaks, to be turned into words. The app asks first. It uses AssemblyAI's European servers, where AssemblyAI says audio is not used for training. The recording and words are kept in our own storage, and only the person who told a story can delete it.
@@ -66,7 +67,7 @@ Live words need an AssemblyAI key: `npx convex env set ASSEMBLYAI_API_KEY`. With
 
 ## Where things are
 
-- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal.
+- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal, `answers.ts` keeps what everyone said to it.
 - `src/`: the screens.
 - `docs/adr/`: why the important decisions were made.
 - `GLOSSARY.md`: the words we use.

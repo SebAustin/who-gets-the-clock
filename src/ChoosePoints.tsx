@@ -8,13 +8,15 @@ import type { FamilyObject } from "./ObjectsOnTable";
 import { ObjectSummary } from "./ObjectSummary";
 import type { SaveState } from "./useLatestSave";
 import { type Sealing, useMyPoints } from "./useMyPoints";
+import type { Family } from "./useFamily";
 import { useSettled } from "./useSettled";
 
 const ANNOUNCE_AFTER_MS = 800;
 
-type Props = Readonly<{ secret: string; siblingCount: number }>;
+type Props = Readonly<{ secret: string; family: Family }>;
 
-export function ChoosePoints({ secret, siblingCount }: Props) {
+export function ChoosePoints({ secret, family }: Props) {
+  const siblingCount = family.siblings.length;
   const objects = useQuery(api.objects.list, { secret });
   const { points, isSealed, saveState, change, sealing } = useMyPoints(secret);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -37,6 +39,12 @@ export function ChoosePoints({ secret, siblingCount }: Props) {
         <p>They can’t change now, and nobody else in your family is shown them.</p>
       ) : (
         <>
+          {family.hasReopened && (
+            <p>
+              This is the second and last time. You start from the points you gave before, unless
+              your link was replaced since. Everyone must seal again, even if nothing changes.
+            </p>
+          )}
           <HowItWorks siblingCount={siblingCount} />
           <PointsLeft left={left} saveState={saveState} onRetry={() => change(points)} />
         </>

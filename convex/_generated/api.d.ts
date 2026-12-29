@@ -8,10 +8,12 @@
  * @module
  */
 
+import type * as answers from "../answers.js";
 import type * as families from "../families.js";
 import type * as http from "../http.js";
 import type * as lib_access from "../lib/access.js";
 import type * as lib_keptPoints from "../lib/keptPoints.js";
+import type * as lib_keptProposals from "../lib/keptProposals.js";
 import type * as lib_limits from "../lib/limits.js";
 import type * as lib_names from "../lib/names.js";
 import type * as lib_noSwaps from "../lib/noSwaps.js";
@@ -36,10 +38,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  answers: typeof answers;
   families: typeof families;
   http: typeof http;
   "lib/access": typeof lib_access;
   "lib/keptPoints": typeof lib_keptPoints;
+  "lib/keptProposals": typeof lib_keptProposals;
   "lib/limits": typeof lib_limits;
   "lib/names": typeof lib_names;
   "lib/noSwaps": typeof lib_noSwaps;

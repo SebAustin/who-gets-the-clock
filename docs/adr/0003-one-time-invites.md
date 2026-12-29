@@ -14,6 +14,7 @@ The starter creates everyone's links and passes them on. If those links stayed v
 - A Sibling must keep their personal link to use a second device. The phone that accepted the invite remembers it, so tapping the invite again there still works.
 - The starter can still replace a lost or leaked link. If its owner had joined, the whole Family can see that this happened, permanently.
 - Replacing the link of someone who has joined must erase their Points, at any stage, so that the new link never shows them to someone else. A Proposal already made stands, because everyone has seen it or is about to. It stores only what the whole Family sees. How a Sibling values each Share is worked out from their own Points when they ask, so it disappears with those Points.
+- Replacing a link also clears that Sibling's answer to the Proposal, so a settled Family is open again until they accept. The agreed Proposal stays: the starter could otherwise replace a link to undo alone what everyone had accepted. A Reopening also waits until every Sibling has joined. If the new link answers, the Family sees that the answer came from it.
 - Photos are served only to a request that carries a working personal link, so a replaced link loses them at once.
 
 - Stories stay when a link is replaced, because they belong to the Family. The new link takes them over, so its holder can delete them or tell new ones in that name. The app says so before replacing. Locking them would stop someone who simply lost their phone from deleting their own voice.
