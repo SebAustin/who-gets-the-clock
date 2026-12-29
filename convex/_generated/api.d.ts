@@ -14,6 +14,7 @@ import type * as lib_access from "../lib/access.js";
 import type * as lib_keptPoints from "../lib/keptPoints.js";
 import type * as lib_limits from "../lib/limits.js";
 import type * as lib_names from "../lib/names.js";
+import type * as lib_noSwaps from "../lib/noSwaps.js";
 import type * as lib_photos from "../lib/photos.js";
 import type * as lib_points from "../lib/points.js";
 import type * as lib_rateLimits from "../lib/rateLimits.js";
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   "lib/keptPoints": typeof lib_keptPoints;
   "lib/limits": typeof lib_limits;
   "lib/names": typeof lib_names;
+  "lib/noSwaps": typeof lib_noSwaps;
   "lib/photos": typeof lib_photos;
   "lib/points": typeof lib_points;
   "lib/rateLimits": typeof lib_rateLimits;

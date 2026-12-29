@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { MAX_POINTS_ON_ONE, TOTAL_POINTS } from "../convex/lib/limits";
 import { problemSealing, sumOf } from "../convex/lib/points";
+import { countOf } from "./lib/words";
 import type { FamilyObject } from "./ObjectsOnTable";
 import { ObjectSummary } from "./ObjectSummary";
 import type { SaveState } from "./useLatestSave";
@@ -69,10 +70,6 @@ export function ChoosePoints({ secret, siblingCount }: Props) {
       )}
     </section>
   );
-}
-
-function countOf(points: number): string {
-  return `${points} ${points === 1 ? "point" : "points"}`;
 }
 
 function HowItWorks({ siblingCount }: { siblingCount: number }) {

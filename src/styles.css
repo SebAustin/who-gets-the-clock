@@ -65,6 +65,7 @@ h2 {
 }
 
 .people,
+.checks,
 .objects {
   display: grid;
   gap: 0.75rem;

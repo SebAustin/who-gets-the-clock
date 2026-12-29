@@ -1,5 +1,7 @@
 # Split by exact maximum product, and admit when envy remains
 
+**Changed by ADR-0004:** the highest product now chooses among splits where nobody would swap, if there are any.
+
 A Proposal is the split that maximises the product of what each Sibling's Share is worth to them by their own Points (maximum Nash welfare). We calculate it exactly, which limits a Family to four Siblings and twelve Objects. When the best split is not Envy-free, we show the Gap instead of hiding it.
 
 ## Considered options

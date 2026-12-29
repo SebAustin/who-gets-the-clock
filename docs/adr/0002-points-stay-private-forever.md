@@ -7,6 +7,9 @@ Showing all the Points would make the calculation easier to audit, but it would 
 ## Consequences
 
 - The server never sends one Sibling's Points to another, so privacy does not depend on hiding things in the browser.
-- A Gap names the Object to the whole Family, but only the affected Sibling learns that it is theirs.
+- A Gap names the Object to the whole Family, but only the affected Sibling is told that it is theirs.
+- Others can sometimes work it out. With two Siblings, a Gap that isn't yours is the other person's. With more, whoever holds the Object is ruled out for that Gap. The screen says that others may be able to guess.
+- Gap Objects are stored when the Proposal is made: once each, in table order, without names. Worked out later, a Gap would vanish when its owner's link is replaced, and so point at them.
+- Each Sibling's own scores are worked out from their own Points when they ask, and are never stored. They stay behind a button that looks the same for everyone, because a Family may be sitting side by side.
 - The published proof of fairness is the tested code and each Sibling's own view, not a table of everyone's Points.
 - The Family has to trust the server. We say so and do not claim the Points are hidden from the operator.

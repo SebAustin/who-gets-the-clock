@@ -49,6 +49,15 @@ export class SharedBackend {
     }
   }
 
+  /** Turns every Proposal into one from before Gap Objects were kept. */
+  async forgetGaps(): Promise<void> {
+    await this.t.run(async (ctx) => {
+      for (const { _id } of await ctx.db.query("proposals").collect()) {
+        await ctx.db.patch("proposals", _id, { gapObjectIds: undefined });
+      }
+    });
+  }
+
   /** Runs what the server scheduled for this time and pushes the changes. Needs fake timers. */
   async passTime(ms: number): Promise<void> {
     await vi.advanceTimersByTimeAsync(ms);

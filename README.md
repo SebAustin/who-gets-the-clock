@@ -12,14 +12,17 @@ Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.m
 2. **Gather.** Everyone adds photos of up to twelve things from their own phone.
 3. **Choose.** Each person privately spreads 100 points over what matters to them, then seals them.
 4. **Reveal.** When the last person seals, every phone counts down and opens the same proposal: who would receive each thing, and what nobody chose.
+5. **Check.** Everyone sees whether anybody would rather have another person's share. Behind a button, each person can see what every share is worth to them, by their own points.
 
 The proposal is a suggestion to accept or talk about, not a legal decision.
 
 ## How the sharing works
 
-The app finds the split with the highest product of what each person's share is worth to them, by their own points. That favours splits where everyone does reasonably well over splits where one person loses out. The answer is exact, not an estimate, which is why a family is limited to four people and twelve things. If several splits are equally good, a coin flip chooses, and the app says so.
+The app looks for a split where nobody would swap: by their own points, no one prefers another person's share. If there are several, it takes the one with the highest product of what each share is worth to its owner, which favours splits where everyone does reasonably well.
 
-Even the best split can leave someone preferring another person's share, because a clock cannot be cut in half. See [the decision](docs/adr/0001-exact-max-product-split.md).
+Sometimes no such split exists, because a clock cannot be cut in half. Then the app takes the highest product over all splits, says plainly that someone would swap, and names what to talk about without saying who it is.
+
+Both answers are exact, not estimates, which is why a family is limited to four people and twelve things. Tests compare them with trying every possible split. If several splits are equally good, a coin flip chooses, and the app says so. More in [the decision](docs/adr/0004-avoid-swaps-first.md).
 
 ## Privacy, and its limits
 

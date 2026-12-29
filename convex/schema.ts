@@ -50,6 +50,12 @@ export default defineSchema({
     ),
     unchosenObjectIds: v.array(v.id("objects")),
     wasTieBroken: v.boolean(),
+    /**
+     * What to talk about when someone prefers another Share: never whose Gap it is. Kept here,
+     * because working it out later would change when a link is replaced, and so name someone.
+     * Missing on the first Proposals ever made.
+     */
+    gapObjectIds: v.optional(v.array(v.id("objects"))),
     /** With the Points, reproduces the same split. */
     seed: v.number(),
   }).index("by_family", ["familyId"]),

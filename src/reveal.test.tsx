@@ -180,3 +180,152 @@ describe("the Reveal", () => {
     expect(on.queryByText("Choosing")).toBeNull();
   });
 });
+
+describe("checking the Proposal with your own Points", () => {
+  /** A new Family in which everyone makes these choices. */
+  async function revealFor(choices: Record<string, Record<string, number>>) {
+    ids = {};
+    const names = Object.keys(choices);
+    const links = (await backend.mutation(api.families.start, { names })) as { secret: string }[];
+    const joined = await Promise.all(
+      links.slice(1).map(({ secret }) => backend.mutation(api.families.join, { secret })),
+    );
+    const all = [links[0]!.secret, ...joined.map((one) => (one as { secret: string }).secret)];
+    secrets = Object.fromEntries(names.map((name, i) => [name, all[i]!]));
+    await putOnTable("Clock", "Piano", "Ring", "Lamp");
+    await backend.mutation(api.points.open, { secret: secrets.Ana! });
+    for (const [name, points] of Object.entries(choices)) await seal(name, points);
+    await wait(6);
+  }
+
+  const ONE_GAP = {
+    Ana: { Clock: 25, Piano: 30, Ring: 35, Lamp: 10 },
+    Ben: { Clock: 30, Piano: 10, Ring: 20, Lamp: 40 },
+    Cleo: { Clock: 20, Piano: 25, Ring: 30, Lamp: 25 },
+  };
+
+  const TWO_GAPS = {
+    Ana: { Clock: 40, Piano: 20, Ring: 30, Lamp: 10 },
+    Ben: { Clock: 15, Piano: 45, Ring: 5, Lamp: 35 },
+    Cleo: { Clock: 25, Piano: 40, Ring: 25, Lamp: 10 },
+  };
+  const TALK = "Something to talk about";
+
+  type Phone = ReturnType<typeof phone>;
+
+  async function openOwnCheck(on: Phone) {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await user.click(await on.findByRole("button", { name: "Show my own check" }));
+    return on.getByRole("region", { name: "Your own check" });
+  }
+
+  test("stays hidden until you ask, looking the same on every phone", async () => {
+    await revealFor(ONE_GAP);
+    const looks: (string | null)[] = [];
+    for (const name of ["Ana", "Ben", "Cleo"]) {
+      const own = await phone(name).findByRole("region", { name: "Your own check" });
+      looks.push(own.textContent);
+      await wait(1);
+      expect(document.body.textContent).not.toMatch(/about you|to you, and yours|points to you/);
+    }
+    expect(new Set(looks).size).toBe(1);
+  });
+
+  test("shows what every Share is worth to you, and hides it again", async () => {
+    await seal("Ben", DIFFERENT);
+    await wait(6);
+    const on = phone("Ana");
+    await openOwnCheck(on);
+    const anas = on.getByRole("region", { name: "For Ana (you)" });
+    expect(await within(anas).findByText("Worth 50 points to you")).toBeTruthy();
+    expect(on.getByText(/No other share is worth more to you than yours/)).toBeTruthy();
+
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await user.click(on.getByRole("button", { name: "Hide my own check" }));
+    expect(on.queryByText(/points to you/)).toBeNull();
+    expect(on.getByRole("button", { name: "Show my own check" })).toBeTruthy();
+  });
+
+  test("says plainly when nobody would swap", async () => {
+    await seal("Ben", DIFFERENT);
+    await wait(6);
+    const on = phone("Ana");
+    expect(await on.findByRole("heading", { name: "Nobody would swap" })).toBeTruthy();
+    expect(on.queryByRole("region", { name: TALK })).toBeNull();
+  });
+
+  test("names what to talk about to everyone, and tells only one person it is theirs", async () => {
+    await revealFor(ONE_GAP);
+    const onCleo = phone("Cleo");
+    const talk = await onCleo.findByRole("region", { name: TALK });
+    expect(within(talk).getByText(/Worth talking about: “Piano”/)).toBeTruthy();
+    const cleos = await openOwnCheck(onCleo);
+    expect(within(cleos).getByText(/This is about you/)).toBeTruthy();
+    expect(within(cleos).getByText(/Ana’s share is worth 45 points to you, and yours 30/)).toBeTruthy();
+
+    for (const name of ["Ana", "Ben"]) {
+      const on = phone(name);
+      const seen = await on.findByRole("region", { name: TALK });
+      expect(seen.textContent).toBe(talk.textContent);
+      expect(seen.textContent).toMatch(/may be able to guess/);
+      const own = await openOwnCheck(on);
+      expect(within(own).getByText(/This isn’t about you/)).toBeTruthy();
+      expect(own.textContent).not.toMatch(/Cleo/);
+      expect(on.queryByRole("heading", { name: "Nobody would swap" })).toBeNull();
+      expect(document.body.textContent).not.toMatch(/\bfair/i);
+    }
+  });
+
+  test("works for several Gaps, and tells each person about their own", async () => {
+    await revealFor(TWO_GAPS);
+    const onAna = phone("Ana");
+    const talk = await onAna.findByRole("region", { name: TALK });
+    expect(talk.textContent).toMatch(/at least one of you/);
+    expect(talk.textContent).toMatch(/No way of sharing these things out would avoid that/);
+    expect(talk.textContent).toMatch(/Worth talking about: “Clock” and “Piano”/);
+    expect((await openOwnCheck(onAna)).textContent).toMatch(/This isn’t about you/);
+    expect((await openOwnCheck(phone("Ben"))).textContent).toMatch(/most in it is “Piano”/);
+    expect((await openOwnCheck(phone("Cleo"))).textContent).toMatch(/most in it is “Clock”/);
+  });
+
+  test("admits that two people can always tell", async () => {
+    await revealFor({
+      Ana: { Clock: 45, Piano: 40, Ring: 15 },
+      Ben: { Clock: 45, Piano: 40, Ring: 15 },
+    });
+    const talk = await phone("Ana").findByRole("region", { name: TALK });
+    expect(talk.textContent).toMatch(/only two of you, so you can both tell who it is/);
+    expect(talk.textContent).not.toMatch(/may be able to guess/);
+  });
+
+  test("doesn't claim anything about a Proposal made before this was kept", async () => {
+    await revealFor(ONE_GAP);
+    await backend.forgetGaps();
+    const on = phone("Ana");
+    expect(await on.findByText(/didn’t record whether anyone would swap/)).toBeTruthy();
+    expect(on.queryByRole("heading", { name: "Nobody would swap" })).toBeNull();
+    expect(on.queryByRole("region", { name: TALK })).toBeNull();
+  });
+
+  test("explains missing scores after a link was replaced, instead of showing zeros", async () => {
+    await revealFor(ONE_GAP);
+    const family = (await backend.query(api.families.view, { secret: secrets.Ana! })) as {
+      siblings: { id: string; name: string }[];
+    };
+    const { secret: invite } = (await backend.mutation(api.families.replaceLink, {
+      secret: secrets.Ana!,
+      siblingId: family.siblings.find(({ name }) => name === "Cleo")!.id,
+    })) as { secret: string };
+    const again = (await backend.mutation(api.families.join, { secret: invite })) as {
+      secret: string;
+    };
+    secrets = { ...secrets, Cleo: again.secret };
+
+    const on = phone("Cleo");
+    const own = await openOwnCheck(on);
+
+    expect(await within(own).findByText(/Your points were erased/)).toBeTruthy();
+    expect(on.getByRole("region", { name: TALK })).toBeTruthy();
+    expect(on.queryByText(/about you|worth more to you|points to you/)).toBeNull();
+  });
+});

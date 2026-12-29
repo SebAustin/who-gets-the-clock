@@ -282,6 +282,7 @@ describe("keeping Points private", () => {
       "objects:list",
       "points:mine",
       "proposals:current",
+      "proposals:ownCheck",
     ]);
   });
 

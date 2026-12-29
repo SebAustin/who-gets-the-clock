@@ -36,28 +36,38 @@ function randomPoints(random: () => number, siblings: number, objects: number, s
   }
 }
 
-/** Tries every way to hand out the Objects anyone gave Points to. */
+/**
+ * Tries every way to hand out the Objects anyone gave Points to. Keeps the best product among
+ * the splits where nobody would swap, or among all of them if there is no such split.
+ */
 function bruteForce(rows: number[][]) {
   const objects = rows[0]!.map((_, j) => j).filter((j) => rows.some((row) => row[j]! > 0));
-  let best = 0;
-  let ways = 0;
-  const worth = rows.map(() => 0);
+  const anySplit = { best: 0, ways: 0 };
+  const withoutSwaps = { best: 0, ways: 0 };
+  /** `worth[i][k]` is what person `i` thinks of the Share of person `k`. */
+  const worth = rows.map(() => rows.map(() => 0));
+  const count = (found: typeof anySplit, product: number) => {
+    if (product > found.best) [found.best, found.ways] = [product, 1];
+    else if (product === found.best) found.ways += 1;
+  };
   const visit = (depth: number) => {
     if (depth === objects.length) {
-      const product = worth.reduce((a, b) => a * b, 1);
-      if (product > best) [best, ways] = [product, 1];
-      else if (product === best) ways += 1;
+      const product = worth.reduce((total, seen, i) => total * seen[i]!, 1);
+      count(anySplit, product);
+      if (worth.every((seen, i) => seen.every((other) => other <= seen[i]!))) {
+        count(withoutSwaps, product);
+      }
       return;
     }
-    rows.forEach((row, i) => {
-      const points = row[objects[depth]!]!;
-      worth[i]! += points;
+    rows.forEach((_, holder) => {
+      rows.forEach((row, i) => (worth[i]![holder]! += row[objects[depth]!]!));
       visit(depth + 1);
-      worth[i]! -= points;
+      rows.forEach((row, i) => (worth[i]![holder]! -= row[objects[depth]!]!));
     });
   };
   visit(0);
-  return { best, ways };
+  const canAvoidSwaps = withoutSwaps.ways > 0;
+  return { ...(canAvoidSwaps ? withoutSwaps : anySplit), canAvoidSwaps };
 }
 
 /** Worked out from the Points and Shares alone, not from the module's own scores. */
@@ -97,6 +107,20 @@ describe("the best split", () => {
     expect(split.gaps).toEqual([]);
   });
 
+  test("avoids swaps when it can, even if another split has a higher product", () => {
+    const people = family(STORYBOARD_OBJECTS, [
+      [35, 30, 20, 15],
+      [35, 40, 5, 20],
+      [50, 10, 35, 5],
+    ]);
+
+    const split = proposeSplit({ siblings: people, objectIds: STORYBOARD_OBJECTS, seed: 1 });
+
+    expect(split.gaps).toEqual([]);
+    // Clock, piano and tools, ring is worth 35 x 60 x 35, but two people would swap.
+    expect(productOf(split, people)).toBeLessThan(35 * 60 * 35);
+  });
+
   // Steps of 10 make ties common; steps of 1 make them rare.
   test.each([
     { siblings: 2, objects: 8, step: 1 },
@@ -121,6 +145,7 @@ describe("the best split", () => {
 
         expect(productOf(split, people), JSON.stringify(rows)).toBe(expected.best);
         expect(split.wasTieBroken, JSON.stringify(rows)).toBe(expected.ways > 1);
+        expect(split.gaps.length === 0, JSON.stringify(rows)).toBe(expected.canAvoidSwaps);
         expect(
           [...split.shares.flatMap((share) => share.objectIds), ...split.unchosenObjectIds].sort(),
         ).toEqual([...objectIds].sort());
@@ -210,19 +235,19 @@ describe("ties", () => {
   });
 
   test("give every equally good split the same chance, even for different Points", () => {
-    // Giving Ana the clock (50 x 60) or the clock and ring (75 x 40) is worth 3000 either way.
+    // The clock can go to either: 70 x 50 or 50 x 70, and nobody would swap.
     const siblings = family(objectIds, [
-      [50, 25, 25],
-      [40, 40, 20],
+      [20, 30, 50],
+      [20, 50, 30],
     ]);
     const flips = 3000;
-    let anaGetsRing = 0;
+    let anaGetsClock = 0;
     for (let seed = 0; seed < flips; seed++) {
       const split = proposeSplit({ siblings, objectIds, seed });
-      if (shareOf(split, "sibling-0").includes("ring")) anaGetsRing += 1;
+      if (shareOf(split, "sibling-0").includes("clock")) anaGetsClock += 1;
     }
 
-    expect(anaGetsRing / flips).toBeCloseTo(1 / 2, 1);
+    expect(anaGetsClock / flips).toBeCloseTo(1 / 2, 1);
   });
 });
 
@@ -334,6 +359,38 @@ describe("the largest Family", () => {
 
     expect(proposeSplit({ siblings, objectIds, seed: 5 }).shares).toHaveLength(4);
     expect(elapsed).toBeLessThan(250);
+  });
+});
+
+/** Milliseconds, the best of several tries: the code, not whatever else the computer is doing. */
+function fastest(rows: number[][]): number {
+  const objectIds = objectNames(12);
+  const siblings = family(objectIds, rows);
+  const tries = Array.from({ length: 5 }, () => {
+    const started = performance.now();
+    proposeSplit({ siblings, objectIds, seed: 5 });
+    return performance.now() - started;
+  });
+  return Math.min(...tries);
+}
+
+describe("the slowest Families we could find", () => {
+  // Found by changing Points at random and keeping whatever took longer.
+  test.each([
+    [
+      [21, 1, 5, 2, 1, 5, 1, 16, 3, 0, 12, 33],
+      [18, 1, 6, 7, 2, 6, 3, 14, 3, 2, 9, 29],
+      [15, 6, 4, 3, 4, 5, 2, 15, 1, 0, 10, 35],
+      [18, 4, 5, 4, 3, 8, 2, 13, 2, 2, 8, 31],
+    ],
+    [
+      [3, 2, 3, 25, 18, 1, 13, 0, 8, 26, 0, 1],
+      [2, 18, 10, 2, 3, 15, 3, 9, 12, 5, 0, 21],
+      [1, 3, 4, 29, 1, 4, 1, 0, 6, 19, 30, 2],
+      [1, 2, 2, 2, 1, 10, 19, 2, 17, 15, 27, 2],
+    ],
+  ])("finish well inside the one second Convex allows", (...rows) => {
+    expect(fastest(rows)).toBeLessThan(250);
   });
 });
 

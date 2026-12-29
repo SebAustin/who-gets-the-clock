@@ -1,10 +1,12 @@
 import { MAX_OBJECTS, MAX_SIBLINGS, MIN_SIBLINGS, TOTAL_POINTS } from "./limits";
+import { bestWithoutSwaps, type FoundSplit, worthOfSets } from "./noSwaps";
 
 /**
- * Splits a Family's Objects by exact maximum product (ADR-0001).
+ * Splits a Family's Objects: a split where nobody would swap if there is one (ADR-0004), and
+ * among those that qualify, exactly the one with the highest product (ADR-0001).
  *
  * Every set of Objects is a bitmask, so bit `j` set means Object `j` is in the set.
- * Instead of trying every way to hand out the Objects, we find the best product two
+ * When a swap cannot be avoided, instead of trying every way to hand out the Objects, we find the best product two
  * groups of Siblings can reach together for each set, and join the groups. Running time
  * depends on the number of Siblings and Objects, never on their Points.
  */
@@ -55,10 +57,9 @@ export function proposeSplit<S extends string, O extends string>({
   checkInput(siblings, objectIds);
 
   const chosen = objectIds.filter((id) => siblings.some((sibling) => pointsOn(sibling, id) > 0));
-  const { sets, ways } = bestSplit(
-    siblings.map((sibling) => chosen.map((id) => pointsOn(sibling, id))),
-    randomFrom(seed),
-  );
+  const rows = siblings.map((sibling) => chosen.map((id) => pointsOn(sibling, id)));
+  const random = randomFrom(seed);
+  const { sets, ways } = bestWithoutSwaps(rows, random) ?? bestSplit(rows, random);
   const shares = siblings.map(({ siblingId }, i) => ({
     siblingId,
     objectIds: chosen.filter((_, j) => ((sets[i] ?? 0) >> j) & 1),
@@ -70,13 +71,18 @@ export function proposeSplit<S extends string, O extends string>({
     wasTieBroken: ways > 1,
     scores: siblings.map((sibling) => ({
       siblingId: sibling.siblingId,
-      shares: shares.map((share) => ({
-        siblingId: share.siblingId,
-        points: worthOf(sibling, share),
-      })),
+      shares: scoreShares(sibling, shares),
     })),
     gaps: siblings.flatMap((sibling) => findGap(sibling, shares)),
   };
+}
+
+/** What every Share is worth to one Sibling. */
+export function scoreShares<S extends string, O extends string>(
+  sibling: SiblingPoints<S>,
+  shares: readonly Share<S, O>[],
+): { siblingId: S; points: number }[] {
+  return shares.map((share) => ({ siblingId: share.siblingId, points: worthOf(sibling, share) }));
 }
 
 function checkInput(siblings: readonly SiblingPoints[], objectIds: readonly string[]): void {
@@ -108,7 +114,8 @@ function worthOf(sibling: SiblingPoints, share: Share): number {
   return share.objectIds.reduce((sum, id) => sum + pointsOn(sibling, id), 0);
 }
 
-function findGap<S extends string, O extends string>(
+/** Empty when the Sibling prefers no other Share. */
+export function findGap<S extends string, O extends string>(
   sibling: SiblingPoints<S>,
   shares: readonly Share<S, O>[],
 ): Gap<S, O>[] {
@@ -133,7 +140,7 @@ type Group = Readonly<{
   handOut: (set: number, index: number) => number[];
 }>;
 
-function bestSplit(rows: readonly number[][], random: () => number) {
+function bestSplit(rows: readonly number[][], random: () => number): FoundSplit {
   const everything = (1 << (rows[0]?.length ?? 0)) - 1;
   const people = rows.map(onePerson);
   const [left, right] = intoTwoGroups(people, everything);
@@ -154,11 +161,7 @@ function intoTwoGroups(people: readonly Group[], everything: number): [Group, Gr
 }
 
 function onePerson(points: readonly number[]): Group {
-  const best = new Int32Array(1 << points.length);
-  for (let set = 1; set < best.length; set++) {
-    const lowest = 31 - Math.clz32(set & -set);
-    best[set] = best[set & (set - 1)]! + points[lowest]!;
-  }
+  const best = worthOfSets(points);
   return { best, ways: new Int32Array(best.length).fill(1), handOut: (set) => [set] };
 }
 

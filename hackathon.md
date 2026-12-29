@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** none
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-29T10:40:42Z
+- **Last updated:** 2026-12-29T11:36:44Z
 
 ## Partner evidence
 
@@ -26,3 +26,6 @@ Families start without accounts: the starter gets a private link and everyone el
 
 ### 2026-12-29 - 058c21f
 Sealing the last points stores the proposal and schedules the reveal in one transaction, and Convex opens it on every phone. Put the first version online: website and server from one address, rate limits counted in bytes, and a Content-Security-Policy. On the live server, four connections sealed at once and the reveal reached them within a few milliseconds of each other, measured from one computer (`convex/proposals.ts`, `convex/convex.config.ts`, `convex/lib/rateLimits.ts`, `tools/contentSecurityPolicy.ts`).
+
+### 2026-12-29 - working tree
+Each person can check the proposal against their own points, behind a button that looks the same on every phone. The family sees whether anyone would swap and what to talk about, never whose it is. The split now avoids swaps whenever that is possible, and says so only when a full search has ruled it out (`convex/proposals.ts`, `convex/lib/noSwaps.ts`, `src/ProposalCheck.tsx`).
