@@ -16,6 +16,8 @@ export const siblingAnswer = v.union(v.literal("accepted"), v.literal("talk"));
 export default defineSchema({
   families: defineTable({
     state: familyState,
+    /** Made up for a visitor to try, and deleted after a day. */
+    isSample: v.optional(v.literal(true)),
     /** Set for good by the one Reopening. */
     reopenedAt: v.optional(v.number()),
     /** Set for good when everyone has accepted, even if a replaced link opens it again. */
@@ -61,6 +63,10 @@ export default defineSchema({
     siblingId: v.id("siblings"),
     points: v.record(v.id("objects"), v.number()),
   }).index("by_sibling", ["siblingId"]),
+  /** Pictures and recordings that every sample Family uses, so each is stored only once. */
+  sampleFiles: defineTable({ key: v.string(), fileId: v.id("_storage") })
+    .index("by_key", ["key"])
+    .index("by_file", ["fileId"]),
   /** Holds only what the whole Family sees after the Reveal. Nobody's Points or own scores. */
   proposals: defineTable({
     familyId: v.id("families"),

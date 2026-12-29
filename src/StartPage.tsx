@@ -8,6 +8,7 @@ import { hashFor } from "./lib/links";
 import { ownPlaces, sentInvites } from "./lib/rememberedLinks";
 import { NameField } from "./NameField";
 import { PageHeading } from "./PageHeading";
+import { TrySample } from "./TrySample";
 
 /** The id keeps each field's place on screen when another one is removed. */
 type Person = Readonly<{ id: number; name: string }>;
@@ -22,7 +23,10 @@ export function StartPage() {
         A private, fair way to share out the things in a family home, when a parent has died or
         moved out.
       </p>
-      <StartForm />
+      <div className="checks">
+        <TrySample />
+        <StartForm />
+      </div>
     </>
   );
 }

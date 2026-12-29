@@ -6,6 +6,7 @@ import { ObjectsOnTable } from "./ObjectsOnTable";
 import { focusPageHeading, PageHeading } from "./PageHeading";
 import { PrivateLink } from "./PrivateLink";
 import { ProposalPage } from "./ProposalPage";
+import { SampleBar } from "./SampleBar";
 import { StartChoosing } from "./StartChoosing";
 import { StoryDeskProvider } from "./StoryDeskProvider";
 import { type Family, type Invite, type Sibling, useFamily } from "./useFamily";
@@ -28,6 +29,7 @@ export function FamilyPage({ secret }: { secret: string }) {
   return (
     <>
       <Welcome family={seen} />
+      {seen.isSample && <SampleBar family={seen} secret={secret} />}
       {alert}
       <StoryDeskProvider secret={secret}>
         <Stage family={seen} secret={secret} isOwnPlace={page.isOwnPlace} onClaim={page.claimPlace}>
@@ -222,7 +224,7 @@ function People({ family, secret, invites, onReplace }: PeopleProps) {
               {sibling.answer && " This answer came from the new link."}
             </p>
           )}
-          {(sibling.isYou || youAreStarter) && (
+          {!family.isSample && (sibling.isYou || youAreStarter) && (
             <PrivateLink
               sibling={sibling}
               secret={linkOf(sibling)}
@@ -272,6 +274,7 @@ function BrokenLink() {
         An invite opens only once, and links can be replaced. If you have opened your place before,
         use the link you saved. Otherwise, ask the person who invited you for a new one.
       </p>
+      <p>If this was a sample, it has been deleted. You can start a new one.</p>
       <p>
         <a href="#/">Go to the start page</a>
       </p>

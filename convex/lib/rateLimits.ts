@@ -18,6 +18,9 @@ const MB = 1024 * 1024;
 export const LIMITS = {
   startPerAddress: { kind: "token bucket", rate: 20, period: HOUR, capacity: 20 },
   start: { kind: "token bucket", rate: 200, period: HOUR, capacity: 200 },
+  /** Each sample adds about 15 small rows for a day, but no files. */
+  samplePerAddress: { kind: "token bucket", rate: 40, period: HOUR, capacity: 40 },
+  sample: { kind: "token bucket", rate: 600, period: HOUR, capacity: 600 },
   saveBytesPerAddress: {
     kind: "token bucket",
     rate: 40 * MB,
@@ -39,6 +42,21 @@ export const LIMITS = {
     capacity: 300 * MB,
     shards: 20,
   },
+  /** Apart, so that visitors trying samples never stop real Families' photos. About 0.3 MB each. */
+  sendSampleBytesPerAddress: {
+    kind: "token bucket",
+    rate: 30 * MB,
+    period: DAY,
+    capacity: 30 * MB,
+    shards: 6,
+  },
+  sendSampleBytes: {
+    kind: "token bucket",
+    rate: 20 * MB,
+    period: DAY,
+    capacity: 300 * MB,
+    shards: 20,
+  },
   /**
    * Live words cost $0.30 an hour: under $3 a day when each token is used once, as the app does.
    * A token can be used more than once in its few seconds, so an abuser could spend more. Only an
@@ -48,7 +66,7 @@ export const LIMITS = {
   voice: { kind: "token bucket", rate: 200, period: DAY, capacity: 200 },
 } as const;
 
-type Shared = "start" | "voice" | "saveBytes" | "sendBytes";
+type Shared = "start" | "sample" | "voice" | "saveBytes" | "sendBytes" | "sendSampleBytes";
 export type LimitName = keyof typeof LIMITS;
 
 export const rateLimiter = new RateLimiter(components.rateLimiter, LIMITS);
@@ -56,6 +74,12 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, LIMITS);
 export async function limitStarting(ctx: MutationCtx): Promise<void> {
   if ((await waitFor(ctx, "start")) > 0) {
     refuse("too_many_families", "Many families have started here just now. Please try again later.");
+  }
+}
+
+export async function limitSamples(ctx: MutationCtx): Promise<void> {
+  if ((await waitFor(ctx, "sample")) > 0) {
+    refuse("too_many_samples", "Many people are trying the samples just now. Please try again later.");
   }
 }
 
@@ -68,6 +92,10 @@ export async function limitSavingFile(ctx: MutationCtx, bytes: number): Promise<
 /** How long to wait before a photo or recording can be sent. Zero means now, and counts it. */
 export async function waitToSendFile(ctx: MutationCtx, bytes: number): Promise<number> {
   return await waitFor(ctx, "sendBytes", bytes);
+}
+
+export async function waitToSendSampleFile(ctx: MutationCtx, bytes: number): Promise<number> {
+  return await waitFor(ctx, "sendSampleBytes", bytes);
 }
 
 /** How long to wait before another voice can be turned into words. Zero counts one. */

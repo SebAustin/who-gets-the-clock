@@ -4,6 +4,8 @@ When a parent's home is emptied, the arguments are rarely about money. Who Gets 
 
 **Live app:** <https://flexible-bulldog-205.convex.site>
 
+**Try it alone in a minute:** choose "Try the sample" on the start page. You become Ana, her brother and sister have already chosen, and you can switch seats to see that each person sees only their own points. A second sample shows what happens when everyone wants the clock.
+
 Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.md](hackathon.md).
 
 ## How it works
@@ -34,7 +36,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 - **You still have to trust the server.** Whoever runs it could read its database, points included.
 - **There are no accounts.** Anyone who has your personal link can act as you. A starter could also accept someone else's invite and pass on the link; the app warns people about this but cannot prevent it.
 - **Network addresses are stored as hashes** to limit how many families one place can start and how many photos it can send or load. A hash of an address can be guessed by whoever runs the server.
-- **Families cannot be deleted yet.** Please use made-up names and photos for now.
+- **Families cannot be deleted yet,** apart from samples, which are deleted after 24 hours. Please use made-up names and photos for now.
 
 ## Built with
 
@@ -60,6 +62,8 @@ Then open <http://localhost:5173>.
 | Command | What it does |
 |---|---|
 | `npm test` | Runs all tests |
+| `npm run test:browser` | Goes through the sample in Chrome at phone size. Needs both servers running, or `SITE=` and an address |
+| `npm run samples` | Packs the pictures and voices in `samples/` for the server |
 | `npm run build` | Checks types and builds the website |
 | `npm run deploy` | Puts the server and website online with your Convex account |
 
@@ -67,7 +71,7 @@ Live words need an AssemblyAI key: `npx convex env set ASSEMBLYAI_API_KEY`. With
 
 ## Where things are
 
-- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal, `answers.ts` keeps what everyone said to it.
+- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal, `answers.ts` keeps what everyone said to it, `samples.ts` makes the sample families.
 - `src/`: the screens.
 - `docs/adr/`: why the important decisions were made.
 - `GLOSSARY.md`: the words we use.

@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-29T17:07:11Z
+- **Last updated:** 2026-12-29T17:35:03Z
 
 ## Partner evidence
 
@@ -34,5 +34,8 @@ Each person can check the proposal against their own points, behind a button tha
 ### 2026-12-29 - 92382ac
 Anyone can tell the story behind an object by speaking. Words appear live through AssemblyAI, can be corrected before anyone else sees them, and the family can play the voice back. If the words stop, the recording goes on, and typing always works. Tested against the real service with a computer voice: first words after about 1.5 seconds and the final text word for word. Not yet tried on real phones (`convex/stories.ts`, `convex/voice.ts`, `src/lib/storyDesk.ts`, `src/lib/liveWords.ts`, `src/TellStory.tsx`).
 
-### 2026-12-29 - working tree
+### 2026-12-29 - c32db2e
 Each person accepts the proposal or asks to talk, live on every phone, and the family is settled when all have accepted. If someone asks to talk, the starter can let everyone choose again, once, each from their own earlier points. An answer names the proposal it is about, so a tap made offline can't land on a proposal nobody has read (`convex/answers.ts`, `src/AnswerProposal.tsx`).
+
+### 2026-12-29 - working tree
+One click on the start page opens a sample family of the visitor's own. They are Ana, Ben and Cleo have already sealed, and they can switch seats. In a second sample everyone wants the clock, and a test proves that it always leaves something to talk about. Samples use the same functions and screens as real families and are deleted after 24 hours. A browser test at phone size runs from the first click to the reveal (`convex/samples.ts`, `src/TrySample.tsx`, `src/SampleBar.tsx`, `browser/sample.journey.ts`).

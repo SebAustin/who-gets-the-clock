@@ -68,6 +68,7 @@ export const view = query({
     v.object({
       kind: v.literal("family"),
       state: familyState,
+      isSample: v.boolean(),
       hasReopened: v.boolean(),
       /** Whether everyone had accepted, now or before a link was replaced. */
       wasSettled: v.boolean(),
@@ -88,6 +89,7 @@ export const view = query({
     return {
       kind: "family" as const,
       state: family.state,
+      isSample: family.isSample === true,
       hasReopened: family.reopenedAt !== undefined,
       wasSettled: family.settledAt !== undefined,
       siblings: siblings.map((sibling) => ({
@@ -130,6 +132,9 @@ export const replaceLink = mutation({
   returns: v.object({ secret: v.string() }),
   handler: async (ctx, args) => {
     const starter = await requireStarter(ctx, args.secret);
+    if ((await ctx.db.get("families", starter.familyId))?.isSample) {
+      refuse("sample_links", "Links can’t be replaced in a sample, because you play everyone.");
+    }
     const sibling = await ctx.db.get("siblings", args.siblingId);
     if (!sibling || sibling.familyId !== starter.familyId) {
       refuse("sibling_not_found", "That person isn't part of this family.");

@@ -13,5 +13,5 @@
     "types": ["vite/client"],
     "noEmit": true
   },
-  "include": ["src", "tools", "vite.config.ts"]
+  "include": ["src", "tools", "browser", "vite.config.ts", "playwright.config.ts"]
 }

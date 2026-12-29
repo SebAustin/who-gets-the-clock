@@ -32,6 +32,8 @@ export type RefusalCode =
   | "nobody_asked_to_talk"
   | "someone_missing"
   | "too_many_families"
+  | "too_many_samples"
+  | "sample_links"
   | "too_many_files"
   | "object_has_stories"
   | "story_exists"

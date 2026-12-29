@@ -2,10 +2,11 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { findCaller, objectsOf, requireCaller, requireState, siblingsOf } from "./lib/access";
+import { claimFile, deleteFile, fileClaim } from "./lib/files";
 import { MAX_DESCRIPTION_LENGTH, MAX_OBJECT_NAME_LENGTH, MAX_OBJECTS } from "./lib/limits";
 import { nameKey, tidyText } from "./lib/names";
 import { checkPhoto } from "./lib/photos";
-import { limitSavingFile, waitToSendFile } from "./lib/rateLimits";
+import { limitSavingFile } from "./lib/rateLimits";
 import { refuse } from "./lib/refuse";
 import { storiesAbout } from "./stories";
 
@@ -51,20 +52,13 @@ export const list = query({
  */
 export const claimPhoto = internalMutation({
   args: { secret: v.string(), id: v.string() },
-  returns: v.union(
-    v.null(),
-    v.object({ fileId: v.id("_storage") }),
-    v.object({ waitMs: v.number() }),
-  ),
+  returns: fileClaim,
   handler: async (ctx, args) => {
     const caller = await findCaller(ctx, args.secret);
     const objectId = ctx.db.normalizeId("objects", args.id);
     const object = objectId && (await ctx.db.get("objects", objectId));
     if (!caller || !object || object.familyId !== caller.familyId) return null;
-    const file = await ctx.db.system.get("_storage", object.photoId);
-    if (!file) return null;
-    const waitMs = await waitToSendFile(ctx, file.size);
-    return waitMs > 0 ? { waitMs } : { fileId: object.photoId };
+    return await claimFile(ctx, object.photoId);
   },
 });
 
@@ -114,7 +108,7 @@ export const edit = mutation({
     await limitSavingFile(ctx, photo.size);
     const photoId = await ctx.storage.store(photo);
     await ctx.db.patch("objects", object._id, { ...words, photoId });
-    await ctx.storage.delete(object.photoId);
+    await deleteFile(ctx, object.photoId);
     return null;
   },
 });
@@ -126,7 +120,7 @@ export const remove = mutation({
     const object = await requireOwnObject(ctx, args.secret, args.objectId);
     await removeOwnStory(ctx, object);
     await ctx.db.delete("objects", object._id);
-    await ctx.storage.delete(object.photoId);
+    await deleteFile(ctx, object.photoId);
     return null;
   },
 });
@@ -145,7 +139,7 @@ async function removeOwnStory(ctx: MutationCtx, object: Doc<"objects">): Promise
   }
   for (const story of stories) {
     await ctx.db.delete("stories", story._id);
-    if (story.recordingId) await ctx.storage.delete(story.recordingId);
+    if (story.recordingId) await deleteFile(ctx, story.recordingId);
   }
 }
 

@@ -237,6 +237,40 @@ input[aria-disabled="true"] {
   content: "✓ " / "";
 }
 
+.sample {
+  margin-bottom: 1.5rem;
+  background: none;
+  border-style: dashed;
+  border-color: var(--edge);
+}
+
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats a {
+  display: grid;
+  place-content: center;
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  border: 1px solid var(--accent);
+  border-radius: 2rem;
+}
+
+.seats a[aria-current] {
+  color: #fff;
+  background: var(--accent);
+}
+
 .next-step,
 .share {
   margin-top: 2.5rem;

@@ -2,9 +2,10 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { findCaller, requireCaller, siblingsOf } from "./lib/access";
+import { claimFile, deleteFile, fileClaim } from "./lib/files";
 import { MAX_OBJECTS, MAX_SIBLINGS, MAX_STORY_LENGTH } from "./lib/limits";
 import { nameKey, tidyParagraphs } from "./lib/names";
-import { limitSavingFile, waitToSendFile } from "./lib/rateLimits";
+import { limitSavingFile } from "./lib/rateLimits";
 import { checkRecording } from "./lib/recordings";
 import { refuse } from "./lib/refuse";
 
@@ -93,7 +94,7 @@ export const remove = mutation({
       refuse("story_not_yours", "Only the person who told this story can delete it.");
     }
     await ctx.db.delete("stories", story._id);
-    if (story.recordingId) await ctx.storage.delete(story.recordingId);
+    if (story.recordingId) await deleteFile(ctx, story.recordingId);
     return null;
   },
 });
@@ -101,20 +102,13 @@ export const remove = mutation({
 /** Like `claimPhoto`: whether this link may hear this Story now. Takes any text as an id. */
 export const claimRecording = internalMutation({
   args: { secret: v.string(), id: v.string() },
-  returns: v.union(
-    v.null(),
-    v.object({ fileId: v.id("_storage") }),
-    v.object({ waitMs: v.number() }),
-  ),
+  returns: fileClaim,
   handler: async (ctx, args) => {
     const caller = await findCaller(ctx, args.secret);
     const storyId = ctx.db.normalizeId("stories", args.id);
     const story = storyId && (await ctx.db.get("stories", storyId));
     if (!caller || !story?.recordingId || story.familyId !== caller.familyId) return null;
-    const file = await ctx.db.system.get("_storage", story.recordingId);
-    if (!file) return null;
-    const waitMs = await waitToSendFile(ctx, file.size);
-    return waitMs > 0 ? { waitMs } : { fileId: story.recordingId };
+    return await claimFile(ctx, story.recordingId);
   },
 });
 
