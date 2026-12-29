@@ -2,7 +2,7 @@
 
 When a parent's home is emptied, the arguments are rarely about money. Who Gets the Clock lets each sibling say privately what matters to them, then opens the same proposal on every phone at the same moment. People choose, and code does the sharing out. No accounts, no money, no auction.
 
-**Live app:** not online yet
+**Live app:** <https://flexible-bulldog-205.convex.site>
 
 Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.md](hackathon.md).
 
