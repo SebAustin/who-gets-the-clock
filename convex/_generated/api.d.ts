@@ -1,0 +1,80 @@
+/* eslint-disable */
+/**
+ * Generated `api` utility.
+ *
+ * THIS CODE IS AUTOMATICALLY GENERATED.
+ *
+ * To regenerate, run `npx convex dev`.
+ * @module
+ */
+
+import type * as families from "../families.js";
+import type * as http from "../http.js";
+import type * as lib_access from "../lib/access.js";
+import type * as lib_keptPoints from "../lib/keptPoints.js";
+import type * as lib_limits from "../lib/limits.js";
+import type * as lib_names from "../lib/names.js";
+import type * as lib_photos from "../lib/photos.js";
+import type * as lib_points from "../lib/points.js";
+import type * as lib_rateLimits from "../lib/rateLimits.js";
+import type * as lib_refuse from "../lib/refuse.js";
+import type * as lib_secrets from "../lib/secrets.js";
+import type * as lib_split from "../lib/split.js";
+import type * as objects from "../objects.js";
+import type * as points from "../points.js";
+import type * as proposals from "../proposals.js";
+
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
+
+declare const fullApi: ApiFromModules<{
+  families: typeof families;
+  http: typeof http;
+  "lib/access": typeof lib_access;
+  "lib/keptPoints": typeof lib_keptPoints;
+  "lib/limits": typeof lib_limits;
+  "lib/names": typeof lib_names;
+  "lib/photos": typeof lib_photos;
+  "lib/points": typeof lib_points;
+  "lib/rateLimits": typeof lib_rateLimits;
+  "lib/refuse": typeof lib_refuse;
+  "lib/secrets": typeof lib_secrets;
+  "lib/split": typeof lib_split;
+  objects: typeof objects;
+  points: typeof points;
+  proposals: typeof proposals;
+}>;
+
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
+
+export declare const components: {
+  staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

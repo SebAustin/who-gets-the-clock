@@ -1,0 +1,56 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+/** In this order. A later ticket adds: settled. */
+export const familyState = v.union(
+  v.literal("gathering"),
+  v.literal("choosing"),
+  v.literal("revealing"),
+  v.literal("proposed"),
+);
+
+export default defineSchema({
+  families: defineTable({
+    state: familyState,
+  }),
+  siblings: defineTable({
+    familyId: v.id("families"),
+    name: v.string(),
+    /** The order the starter named them in. The starter is always 0. */
+    position: v.number(),
+    /** SHA-256 of the secret in this Sibling's private link. Never the secret itself. */
+    linkHash: v.string(),
+    /** Set when they accept their invite. Until then `linkHash` belongs to an invite. */
+    joinedAt: v.optional(v.number()),
+    /** Set for good if the starter replaces their link after they joined. */
+    linkReplacedAt: v.optional(v.number()),
+    /** Set when they seal their Points. All that others ever learn about them. */
+    sealedAt: v.optional(v.number()),
+  })
+    .index("by_family", ["familyId", "position"])
+    .index("by_link_hash", ["linkHash"]),
+  objects: defineTable({
+    familyId: v.id("families"),
+    addedBy: v.id("siblings"),
+    name: v.string(),
+    /** Read aloud in place of the photo. May be empty. */
+    description: v.string(),
+    photoId: v.id("_storage"),
+  }).index("by_family", ["familyId"]),
+  /** Apart from `siblings`, so code that shows a Sibling to others never holds their Points. */
+  points: defineTable({
+    siblingId: v.id("siblings"),
+    points: v.record(v.id("objects"), v.number()),
+  }).index("by_sibling", ["siblingId"]),
+  /** Holds only what the whole Family sees after the Reveal. Nobody's Points or own scores. */
+  proposals: defineTable({
+    familyId: v.id("families"),
+    shares: v.array(
+      v.object({ siblingId: v.id("siblings"), objectIds: v.array(v.id("objects")) }),
+    ),
+    unchosenObjectIds: v.array(v.id("objects")),
+    wasTieBroken: v.boolean(),
+    /** With the Points, reproduces the same split. */
+    seed: v.number(),
+  }).index("by_family", ["familyId"]),
+});

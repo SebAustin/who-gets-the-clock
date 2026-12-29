@@ -1,0 +1,36 @@
+import { ConvexError } from "convex/values";
+
+export type RefusalCode =
+  | "family_size"
+  | "name_missing"
+  | "name_too_long"
+  | "name_repeated"
+  | "link_not_found"
+  | "starter_only"
+  | "sibling_not_found"
+  | "object_limit"
+  | "object_name_missing"
+  | "object_name_too_long"
+  | "description_too_long"
+  | "photo_type"
+  | "photo_size"
+  | "object_not_found"
+  | "object_not_yours"
+  | "objects_fixed"
+  | "too_few_objects"
+  | "points_not_open"
+  | "points_not_whole"
+  | "points_too_many_on_one"
+  | "points_over_total"
+  | "points_left"
+  | "points_too_narrow"
+  | "already_sealed"
+  | "too_many_families"
+  | "too_many_photos";
+
+export type Refusal = Readonly<{ code: RefusalCode; message: string }>;
+
+/** Stops a function with a message we are happy to show on screen. */
+export function refuse(code: RefusalCode, message: string): never {
+  throw new ConvexError({ code, message });
+}

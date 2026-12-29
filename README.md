@@ -1,0 +1,66 @@
+# Who Gets the Clock
+
+When a parent's home is emptied, the arguments are rarely about money. Who Gets the Clock lets each sibling say privately what matters to them, then opens the same proposal on every phone at the same moment. People choose, and code does the sharing out. No accounts, no money, no auction.
+
+**Live app:** not online yet
+
+Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.md](hackathon.md).
+
+## How it works
+
+1. **Start.** One person names two to four people. They get their own place at once, and a one-time invite for everyone else.
+2. **Gather.** Everyone adds photos of up to twelve things from their own phone.
+3. **Choose.** Each person privately spreads 100 points over what matters to them, then seals them.
+4. **Reveal.** When the last person seals, every phone counts down and opens the same proposal: who would receive each thing, and what nobody chose.
+
+The proposal is a suggestion to accept or talk about, not a legal decision.
+
+## How the sharing works
+
+The app finds the split with the highest product of what each person's share is worth to them, by their own points. That favours splits where everyone does reasonably well over splits where one person loses out. The answer is exact, not an estimate, which is why a family is limited to four people and twelve things. If several splits are equally good, a coin flip chooses, and the app says so.
+
+Even the best split can leave someone preferring another person's share, because a clock cannot be cut in half. See [the decision](docs/adr/0001-exact-max-product-split.md).
+
+## Privacy, and its limits
+
+- **Points stay private, even after the reveal.** The server never sends one person's points to another. Before the reveal, tests check that nothing another family member can ask depends on your points. Afterwards everyone sees the proposal, which can hint at what others wanted.
+- **The starter cannot use your link.** An invite works once and turns into a personal link the starter never sees.
+- **Photos need a working link.** They are checked on every request, and location details are removed on your phone first.
+- **You still have to trust the server.** Whoever runs it could read its database, points included.
+- **There are no accounts.** Anyone who has your personal link can act as you. A starter could also accept someone else's invite and pass on the link; the app warns people about this but cannot prevent it.
+- **Network addresses are stored as hashes** to limit how many families one place can start and how many photos it can send or load. A hash of an address can be guessed by whoever runs the server.
+- **Families cannot be deleted yet.** Please use made-up names and photos for now.
+
+## Built with
+
+[Convex](https://convex.dev) is the whole backend: live queries, transactions, scheduled functions, file storage, HTTP actions, website hosting and rate limits. The screens use React, Vite and TypeScript.
+
+## Run it yourself
+
+You need Node 24 or newer, and no account.
+
+```bash
+npm install
+npx convex dev
+```
+
+In a second terminal:
+
+```bash
+npm run dev
+```
+
+Then open <http://localhost:5173>.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Runs all tests |
+| `npm run build` | Checks types and builds the website |
+| `npm run deploy` | Puts the server and website online with your Convex account |
+
+## Where things are
+
+- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal.
+- `src/`: the screens.
+- `docs/adr/`: why the important decisions were made.
+- `GLOSSARY.md`: the words we use.

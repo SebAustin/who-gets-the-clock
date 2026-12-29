@@ -1,0 +1,216 @@
+import { useQuery } from "convex/react";
+import { useRef, useState } from "react";
+import { api } from "../convex/_generated/api";
+import { MAX_POINTS_ON_ONE, TOTAL_POINTS } from "../convex/lib/limits";
+import { problemSealing, sumOf } from "../convex/lib/points";
+import type { FamilyObject } from "./ObjectsOnTable";
+import { ObjectSummary } from "./ObjectSummary";
+import type { SaveState } from "./useLatestSave";
+import { type Sealing, useMyPoints } from "./useMyPoints";
+import { useSettled } from "./useSettled";
+
+const ANNOUNCE_AFTER_MS = 800;
+
+type Props = Readonly<{ secret: string; siblingCount: number }>;
+
+export function ChoosePoints({ secret, siblingCount }: Props) {
+  const objects = useQuery(api.objects.list, { secret });
+  const { points, isSealed, saveState, change, sealing } = useMyPoints(secret);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // `null` means the link has just been replaced; the page around this one says so.
+  if (!objects || !points) return null;
+  const left = TOTAL_POINTS - sumOf(points);
+  const valueOf = (object: FamilyObject) => points[object.id] ?? 0;
+
+  async function sealAndTell() {
+    if (await sealing.seal()) heading.current?.focus();
+  }
+
+  return (
+    <section className="choosing" aria-labelledby="points-heading">
+      <h2 id="points-heading" ref={heading} tabIndex={-1}>
+        {isSealed ? "Your points are sealed" : "Your points"}
+      </h2>
+      {isSealed ? (
+        <p>They can’t change now, and nobody else in your family is shown them.</p>
+      ) : (
+        <>
+          <HowItWorks siblingCount={siblingCount} />
+          <PointsLeft left={left} saveState={saveState} onRetry={() => change(points)} />
+        </>
+      )}
+      <ul className="objects">
+        {objects.map((object) => (
+          <li className="card" key={object.id}>
+            <ObjectSummary object={object} secret={secret} />
+            {isSealed ? (
+              <p>{countOf(valueOf(object))}</p>
+            ) : (
+              <PointsControl
+                name={object.name}
+                value={valueOf(object)}
+                left={left}
+                isHeld={sealing.isPending}
+                onChange={(value) => change({ ...points, [object.id]: value })}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+      {!isSealed && (
+        // The key takes the question back when the Points it was about have changed.
+        <SealPoints
+          key={objects.map(valueOf).join()}
+          reasonNotTo={problemSealing(points, siblingCount)?.message ?? null}
+          sealing={sealing}
+          onSeal={sealAndTell}
+        />
+      )}
+    </section>
+  );
+}
+
+function countOf(points: number): string {
+  return `${points} ${points === 1 ? "point" : "points"}`;
+}
+
+function HowItWorks({ siblingCount }: { siblingCount: number }) {
+  return (
+    <>
+      <p>
+        Give the most to what matters most to you, whatever it is worth in money. Nobody else
+        in your family is shown your points, now or later.
+      </p>
+      <p className="note">
+        One thing can have {MAX_POINTS_ON_ONE} at most, and you need to choose at least{" "}
+        {siblingCount} things. That way there can be something for everyone, even if you all want the
+        same one.
+      </p>
+    </>
+  );
+}
+
+type LeftProps = Readonly<{ left: number; saveState: SaveState; onRetry: () => void }>;
+
+/** Always in sight. Read aloud only after a pause, because the slider already speaks. */
+function PointsLeft({ left, saveState, onRetry }: LeftProps) {
+  const count = useRef<HTMLParagraphElement>(null);
+  const settledLeft = useSettled(left, ANNOUNCE_AFTER_MS);
+
+  function retry() {
+    // The button is about to go, so keep the keyboard next to where it was.
+    count.current?.focus();
+    onRetry();
+  }
+
+  return (
+    <div className="points-left">
+      <p className="count" ref={count} tabIndex={-1}>
+        {countOf(left)} left
+      </p>
+      <p className="only-spoken" role="status">
+        You have {countOf(settledLeft)} left.
+      </p>
+      {saveState === "failed" ? (
+        <div className="row">
+          <p role="alert">Your last change isn’t saved yet.</p>
+          <button type="button" className="quiet" onClick={retry}>
+            Save again
+          </button>
+        </div>
+      ) : (
+        <p className="note">
+          {saveState === "saving" ? "Saving…" : "Saved. Only you can see them."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+type ControlProps = Readonly<{
+  name: string;
+  value: number;
+  left: number;
+  /** While sealing, nothing may change. */
+  isHeld: boolean;
+  onChange: (value: number) => void;
+}>;
+
+/** A slider to get close and two buttons to be exact. Both stop at what can be spent. */
+function PointsControl({ name, value, left, isHeld, onChange }: ControlProps) {
+  const most = Math.min(MAX_POINTS_ON_ONE, value + left);
+
+  function set(wanted: number) {
+    const next = Math.max(0, Math.min(most, wanted));
+    if (next !== value) onChange(next);
+  }
+
+  // `aria-disabled` rather than `disabled`, which would drop the keyboard's place.
+  return (
+    <div className="points-control">
+      <p aria-hidden="true">{countOf(value)}</p>
+      <button
+        type="button"
+        aria-label={`One less for ${name}`}
+        aria-disabled={isHeld || value === 0}
+        onClick={() => set(value - 1)}
+      >
+        −
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={MAX_POINTS_ON_ONE}
+        step={1}
+        value={value}
+        aria-label={`Points for ${name}`}
+        aria-valuetext={countOf(value)}
+        aria-disabled={isHeld}
+        onChange={(event) => set(event.target.valueAsNumber)}
+      />
+      <button
+        type="button"
+        aria-label={`One more for ${name}`}
+        aria-disabled={isHeld || value === most}
+        onClick={() => set(value + 1)}
+      >
+        +
+      </button>
+    </div>
+  );
+}
+
+type SealProps = Readonly<{
+  /** Why these Points cannot be Sealed yet. */
+  reasonNotTo: string | null;
+  sealing: Sealing;
+  onSeal: () => Promise<void>;
+}>;
+
+function SealPoints({ reasonNotTo, sealing, onSeal }: SealProps) {
+  const [hasAsked, setHasAsked] = useState(false);
+  const isConfirming = sealing.isPending || (hasAsked && reasonNotTo === null);
+  const problem = (hasAsked && reasonNotTo) || sealing.problem;
+
+  return (
+    <div className="confirm">
+      <button
+        type="button"
+        aria-expanded={isConfirming}
+        onClick={() => setHasAsked(reasonNotTo !== null || !hasAsked)}
+      >
+        Seal my points
+      </button>
+      {isConfirming && (
+        <>
+          <p>You can’t change them afterwards. Your family will see only that you have sealed.</p>
+          <button type="button" aria-disabled={sealing.isPending} onClick={() => void onSeal()}>
+            {sealing.isPending ? "Sealing…" : "Yes, seal them"}
+          </button>
+        </>
+      )}
+      {problem && <p role="alert">{problem}</p>}
+    </div>
+  );
+}

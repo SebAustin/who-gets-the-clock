@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+.convex
+.remember
+.DS_Store
+*.log
+.claude/settings.local.json
+
+# Working notes and agent tooling, kept on our own computer
+.scratch
+docs/plan.md
+.claude
+.cursor
