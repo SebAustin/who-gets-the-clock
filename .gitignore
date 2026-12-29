@@ -15,3 +15,6 @@ coverage
 docs/plan.md
 .claude
 .cursor
+.agents
+skills-lock.json
+convex/_generated/ai
