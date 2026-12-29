@@ -22,7 +22,11 @@ export default defineSchema({
     reopenedAt: v.optional(v.number()),
     /** Set for good when everyone has accepted, even if a replaced link opens it again. */
     settledAt: v.optional(v.number()),
-  }),
+    /** Roughly when someone last used it, to within a day. */
+    activeAt: v.optional(v.number()),
+  })
+    .index("by_activity", ["activeAt"])
+    .index("by_sample", ["isSample"]),
   siblings: defineTable({
     familyId: v.id("families"),
     name: v.string(),

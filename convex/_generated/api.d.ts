@@ -9,9 +9,12 @@
  */
 
 import type * as answers from "../answers.js";
+import type * as cleanup from "../cleanup.js";
+import type * as crons from "../crons.js";
 import type * as families from "../families.js";
 import type * as http from "../http.js";
 import type * as lib_access from "../lib/access.js";
+import type * as lib_activity from "../lib/activity.js";
 import type * as lib_files from "../lib/files.js";
 import type * as lib_keptPoints from "../lib/keptPoints.js";
 import type * as lib_keptProposals from "../lib/keptProposals.js";
@@ -44,9 +47,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   answers: typeof answers;
+  cleanup: typeof cleanup;
+  crons: typeof crons;
   families: typeof families;
   http: typeof http;
   "lib/access": typeof lib_access;
+  "lib/activity": typeof lib_activity;
   "lib/files": typeof lib_files;
   "lib/keptPoints": typeof lib_keptPoints;
   "lib/keptProposals": typeof lib_keptProposals;

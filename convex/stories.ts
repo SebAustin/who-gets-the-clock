@@ -108,7 +108,7 @@ export const claimRecording = internalMutation({
     const storyId = ctx.db.normalizeId("stories", args.id);
     const story = storyId && (await ctx.db.get("stories", storyId));
     if (!caller || !story?.recordingId || story.familyId !== caller.familyId) return null;
-    return await claimFile(ctx, story.recordingId);
+    return await claimFile(ctx, caller.familyId, story.recordingId);
   },
 });
 

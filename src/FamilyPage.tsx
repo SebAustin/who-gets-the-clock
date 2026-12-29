@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
+import { QUIET_DAYS } from "../convex/lib/limits";
+import { SAMPLE_HOURS } from "../convex/lib/samples";
 import { ChoosePoints } from "./ChoosePoints";
 import { Countdown } from "./Countdown";
+import { KeepOrDelete } from "./KeepOrDelete";
 import { listOf, peopleOf } from "./lib/words";
 import { ObjectsOnTable } from "./ObjectsOnTable";
 import { focusPageHeading, PageHeading } from "./PageHeading";
@@ -35,6 +38,7 @@ export function FamilyPage({ secret }: { secret: string }) {
         <Stage family={seen} secret={secret} isOwnPlace={page.isOwnPlace} onClaim={page.claimPlace}>
           <People family={seen} secret={secret} invites={invites} onReplace={replace} />
         </Stage>
+        {seen.state !== "revealing" && <KeepOrDelete family={seen} secret={secret} />}
       </StoryDeskProvider>
     </>
   );
@@ -274,7 +278,10 @@ function BrokenLink() {
         An invite opens only once, and links can be replaced. If you have opened your place before,
         use the link you saved. Otherwise, ask the person who invited you for a new one.
       </p>
-      <p>If this was a sample, it has been deleted. You can start a new one.</p>
+      <p>
+        If this used to be your family’s place, it may have been deleted: by the person who started
+        it, or because nobody had used it for {QUIET_DAYS} days. Samples go after {SAMPLE_HOURS} hours.
+      </p>
       <p>
         <a href="#/">Go to the start page</a>
       </p>

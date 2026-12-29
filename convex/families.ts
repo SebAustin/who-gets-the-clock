@@ -15,6 +15,7 @@ import { MAX_NAME_LENGTH, MAX_SIBLINGS, MIN_SIBLINGS } from "./lib/limits";
 import { nameKey, tidyText } from "./lib/names";
 import { limitStarting } from "./lib/rateLimits";
 import { refuse } from "./lib/refuse";
+import { removeFamily } from "./lib/removeFamily";
 import { hashSecret, newSecret } from "./lib/secrets";
 import { familyState, siblingAnswer } from "./schema";
 
@@ -30,7 +31,10 @@ export const start = mutation({
   handler: async (ctx, args) => {
     const names = checkNames(args.names);
     await limitStarting(ctx);
-    const familyId = await ctx.db.insert("families", { state: "gathering" });
+    const familyId = await ctx.db.insert("families", {
+      state: "gathering",
+      activeAt: Date.now(),
+    });
 
     return await Promise.all(
       names.map(async (name, position) => {
@@ -152,6 +156,17 @@ export const replaceLink = mutation({
       ...(!isOwnLink && hasJoined(sibling) ? { linkReplacedAt: Date.now() } : {}),
     });
     return { secret };
+  },
+});
+
+/** Deletes everything about the Family at once, on every phone. There is no way back. */
+export const remove = mutation({
+  args: { secret: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { secret }) => {
+    const { familyId } = await requireStarter(ctx, secret);
+    await removeFamily(ctx, familyId);
+    return null;
   },
 });
 

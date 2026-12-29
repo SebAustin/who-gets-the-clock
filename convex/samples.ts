@@ -23,7 +23,11 @@ export const start = mutation({
     await limitSamples(ctx);
     const { objects, stories, choices } = SAMPLES[kind];
     const now = Date.now();
-    const familyId = await ctx.db.insert("families", { state: "choosing", isSample: true });
+    const familyId = await ctx.db.insert("families", {
+      state: "choosing",
+      isSample: true,
+      activeAt: now,
+    });
 
     const siblingIds: Id<"siblings">[] = [];
     const seats: { name: string; secret: string }[] = [];

@@ -58,7 +58,7 @@ export const claimPhoto = internalMutation({
     const objectId = ctx.db.normalizeId("objects", args.id);
     const object = objectId && (await ctx.db.get("objects", objectId));
     if (!caller || !object || object.familyId !== caller.familyId) return null;
-    return await claimFile(ctx, object.photoId);
+    return await claimFile(ctx, caller.familyId, object.photoId);
   },
 });
 

@@ -36,7 +36,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 - **You still have to trust the server.** Whoever runs it could read its database, points included.
 - **There are no accounts.** Anyone who has your personal link can act as you. A starter could also accept someone else's invite and pass on the link; the app warns people about this but cannot prevent it.
 - **Network addresses are stored as hashes** to limit how many families one place can start and how many photos it can send or load. A hash of an address can be guessed by whoever runs the server.
-- **Families cannot be deleted yet,** apart from samples, which are deleted after 24 hours. Please use made-up names and photos for now.
+- **You can take everything with you and delete the rest.** Anyone in the family can save the photos, stories and voices as one file that opens without the app. The person who started can delete the whole family at once. Otherwise it is deleted about 30 days after it was last used, and samples after 24 hours. What was sent to AssemblyAI while someone spoke can't be taken back, and hosting backups or logs, if any, are outside the app's control.
 
 ## Built with
 
@@ -71,7 +71,7 @@ Live words need an AssemblyAI key: `npx convex env set ASSEMBLYAI_API_KEY`. With
 
 ## Where things are
 
-- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal, `answers.ts` keeps what everyone said to it, `samples.ts` makes the sample families.
+- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal, `answers.ts` keeps what everyone said to it, `samples.ts` makes the sample families, `cleanup.ts` deletes what nobody uses any more.
 - `src/`: the screens.
 - `docs/adr/`: why the important decisions were made.
 - `GLOSSARY.md`: the words we use.

@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
-import type { QueryCtx } from "../_generated/server";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { noteActivity } from "./activity";
 import { MAX_OBJECTS, MAX_SIBLINGS } from "./limits";
 import { refuse } from "./refuse";
 import { hashSecret, looksLikeSecret } from "./secrets";
@@ -22,15 +23,20 @@ export async function findInvited(ctx: QueryCtx, secret: string): Promise<Siblin
   return sibling && !hasJoined(sibling) ? sibling : null;
 }
 
-export async function requireCaller(ctx: QueryCtx, secret: string): Promise<Sibling> {
-  return (await findCaller(ctx, secret)) ?? refuseLink();
+/** For everything that changes something, which also shows that the Family is still in use. */
+export async function requireCaller(ctx: MutationCtx, secret: string): Promise<Sibling> {
+  const caller = (await findCaller(ctx, secret)) ?? refuseLink();
+  await noteActivity(ctx, caller.familyId);
+  return caller;
 }
 
-export async function requireInvited(ctx: QueryCtx, secret: string): Promise<Sibling> {
-  return (await findInvited(ctx, secret)) ?? refuseLink();
+export async function requireInvited(ctx: MutationCtx, secret: string): Promise<Sibling> {
+  const invited = (await findInvited(ctx, secret)) ?? refuseLink();
+  await noteActivity(ctx, invited.familyId);
+  return invited;
 }
 
-export async function requireStarter(ctx: QueryCtx, secret: string): Promise<Sibling> {
+export async function requireStarter(ctx: MutationCtx, secret: string): Promise<Sibling> {
   const caller = await requireCaller(ctx, secret);
   if (!isStarter(caller)) refuse("starter_only", "Only the person who started this can do that.");
   return caller;

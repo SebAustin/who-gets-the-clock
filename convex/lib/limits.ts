@@ -1,6 +1,8 @@
 /** The limits of a Family, shared by the server and the screens. */
 export const MIN_SIBLINGS = 2;
 export const MAX_SIBLINGS = 4;
+/** A Family that nobody uses for this long is deleted. */
+export const QUIET_DAYS = 30;
 export const MAX_OBJECTS = 12;
 export const TOTAL_POINTS = 100;
 export const MAX_POINTS_ON_ONE = 50;

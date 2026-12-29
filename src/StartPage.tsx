@@ -1,5 +1,5 @@
 import { useMutation } from "convex/react";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api } from "../convex/_generated/api";
 import { MAX_SIBLINGS, MIN_SIBLINGS } from "../convex/lib/limits";
@@ -15,10 +15,12 @@ type Person = Readonly<{ id: number; name: string }>;
 
 const FIRST_PEOPLE: readonly Person[] = [0, 1, 2].map((id) => ({ id, name: "" }));
 
-export function StartPage() {
+/** `hasDeleted` when someone arrives here because they deleted their Family. */
+export function StartPage({ hasDeleted = false }: { hasDeleted?: boolean }) {
   return (
     <>
       <PageHeading>Who Gets the Clock</PageHeading>
+      {hasDeleted && <Deleted />}
       <p className="lead">
         A private, fair way to share out the things in a family home, when a parent has died or
         moved out.
@@ -28,6 +30,17 @@ export function StartPage() {
         <StartForm />
       </div>
     </>
+  );
+}
+
+/** Takes the keyboard from the heading, so that this is what a screen reader says. */
+function Deleted() {
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => message.current?.focus(), []);
+  return (
+    <p ref={message} tabIndex={-1}>
+      Everything about your family has been deleted.
+    </p>
   );
 }
 

@@ -133,6 +133,8 @@ describe("answering the Proposal", () => {
     await waitFor(() => expect(accept.getAttribute("aria-pressed")).toBe("true"));
     expect(document.activeElement).toBe(accept);
 
+    // Taps are ignored, and the buttons dimmed, until the last one has arrived.
+    await waitFor(() => expect(accept.getAttribute("aria-disabled")).toBe("false"));
     await tap(on, "I’d like to talk");
     await waitFor(() => expect(accept.getAttribute("aria-pressed")).toBe("false"));
     const talk = on.getByRole("button", { name: "I’d like to talk" });
