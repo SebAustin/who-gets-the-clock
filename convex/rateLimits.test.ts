@@ -37,7 +37,7 @@ afterEach(() => void vi.useRealTimers());
  * The same for an untouched allowance split into shards. Each request empties a whole shard,
  * picked at random, so there are enough tries to be sure that none is missed.
  */
-async function useUpShards(t: Backend, name: "viewPhotoBytes" | "viewPhotoBytesPerAddress", key?: string) {
+async function useUpShards(t: Backend, name: "sendBytes" | "sendBytesPerAddress", key?: string) {
   const { capacity, shards } = LIMITS[name];
   const options = { count: Math.floor(capacity / shards), ...(key ? { key } : {}) };
   await t.run(async (ctx) => {
@@ -92,15 +92,15 @@ describe("saving photos", () => {
     const t = newBackend();
     const { Ana } = await joinedFamily(t);
     const objectId = await addObject(t, Ana!);
-    await useUp(t, "savePhotoBytesPerAddress", await addressKey(IP));
+    await useUp(t, "saveBytesPerAddress", await addressKey(IP));
     const words = { secret: Ana!, name: "Clock", description: "" };
     const busy = from(t, IP);
 
     const adding = busy.mutation(api.objects.add, { ...words, photo: jpeg() });
     const changing = busy.mutation(api.objects.edit, { ...words, objectId, photo: jpeg() });
 
-    expect((await refusal(adding)).code).toBe("too_many_photos");
-    expect((await refusal(changing)).code).toBe("too_many_photos");
+    expect((await refusal(adding)).code).toBe("too_many_files");
+    expect((await refusal(changing)).code).toBe("too_many_files");
     await busy.mutation(api.objects.edit, { ...words, objectId });
     await from(t, "203.0.113.8").mutation(api.objects.add, { ...words, photo: jpeg() });
   });
@@ -108,8 +108,8 @@ describe("saving photos", () => {
   test("has an overall limit, and stores nothing past it", async () => {
     const t = newBackend();
     const { Ana } = await joinedFamily(t);
-    await useUp(t, "savePhotoBytes");
-    expect((await refusal(addObject(t, Ana!))).code).toBe("too_many_photos");
+    await useUp(t, "saveBytes");
+    expect((await refusal(addObject(t, Ana!))).code).toBe("too_many_files");
     expect(await t.run((ctx) => ctx.db.system.query("_storage").collect())).toEqual([]);
   });
 });
@@ -119,7 +119,7 @@ describe("fetching photos", () => {
     const t = newBackend();
     const { Ana } = await joinedFamily(t);
     const objectId = await addObject(t, Ana!);
-    await useUpShards(t, "viewPhotoBytesPerAddress", await addressKey(IP));
+    await useUpShards(t, "sendBytesPerAddress", await addressKey(IP));
 
     const refused = await fetchPhoto(from(t, IP), objectId, Ana!);
 
@@ -133,9 +133,9 @@ describe("fetching photos", () => {
     const t = newBackend();
     const { Ana } = await joinedFamily(t);
     const objectId = await addObject(t, Ana!);
-    await useUpShards(t, "viewPhotoBytes");
+    await useUpShards(t, "sendBytes");
     expect((await fetchPhoto(t, objectId, Ana!)).status).toBe(429);
-    const { rate, capacity } = LIMITS.viewPhotoBytes;
+    const { rate, capacity } = LIMITS.sendBytes;
     expect(capacity + 31 * rate).toBeLessThan(0.7 * 1024 ** 3);
   });
 
@@ -143,7 +143,7 @@ describe("fetching photos", () => {
     const t = newBackend();
     const { Ana } = await joinedFamily(t);
     const objectId = await addObject(t, Ana!);
-    await useUpShards(t, "viewPhotoBytes");
+    await useUpShards(t, "sendBytes");
     expect((await fetchPhoto(t, objectId, "A".repeat(43))).status).toBe(404);
   });
 });

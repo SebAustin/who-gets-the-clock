@@ -1,3 +1,5 @@
+import { LIVE_WORDS_ORIGIN } from "../convex/lib/voice";
+
 /**
  * Tells browsers what the page may load, so that injected code could neither run nor send
  * anything away. It is a tag in the page because Convex static hosting sets no such header; a
@@ -12,7 +14,8 @@ export function contentSecurityPolicy(convexUrl: string | undefined): string {
     "style-src": "'self'",
     // Photos are fetched with the private link, then shown from memory. `data:` is the icon.
     "img-src": "blob: data:",
-    "connect-src": `'self' ${origin} ${origin.replace(/^http/, "ws")}`,
+    "connect-src": `'self' ${origin} ${origin.replace(/^http/, "ws")} ${LIVE_WORDS_ORIGIN}`,
+    "media-src": "blob:",
     "base-uri": "'none'",
     "form-action": "'none'",
   };

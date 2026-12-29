@@ -283,6 +283,7 @@ describe("keeping Points private", () => {
       "points:mine",
       "proposals:current",
       "proposals:ownCheck",
+      "stories:list",
     ]);
   });
 

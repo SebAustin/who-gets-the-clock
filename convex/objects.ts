@@ -1,12 +1,13 @@
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { findCaller, objectsOf, requireCaller, requireState, siblingsOf } from "./lib/access";
 import { MAX_DESCRIPTION_LENGTH, MAX_OBJECT_NAME_LENGTH, MAX_OBJECTS } from "./lib/limits";
 import { nameKey, tidyText } from "./lib/names";
 import { checkPhoto } from "./lib/photos";
-import { limitSavingPhoto, waitToViewPhoto } from "./lib/rateLimits";
+import { limitSavingFile, waitToSendFile } from "./lib/rateLimits";
 import { refuse } from "./lib/refuse";
+import { storiesAbout } from "./stories";
 
 /** Every Object in the caller's Family, oldest first. `null` for a link that opens nothing. */
 export const list = query({
@@ -49,21 +50,21 @@ export const list = query({
  * mutation, because it counts what is about to be sent. Takes any text as an id.
  */
 export const claimPhoto = internalMutation({
-  args: { secret: v.string(), objectId: v.string() },
+  args: { secret: v.string(), id: v.string() },
   returns: v.union(
     v.null(),
-    v.object({ photoId: v.id("_storage") }),
+    v.object({ fileId: v.id("_storage") }),
     v.object({ waitMs: v.number() }),
   ),
   handler: async (ctx, args) => {
     const caller = await findCaller(ctx, args.secret);
-    const objectId = ctx.db.normalizeId("objects", args.objectId);
+    const objectId = ctx.db.normalizeId("objects", args.id);
     const object = objectId && (await ctx.db.get("objects", objectId));
     if (!caller || !object || object.familyId !== caller.familyId) return null;
     const file = await ctx.db.system.get("_storage", object.photoId);
     if (!file) return null;
-    const waitMs = await waitToViewPhoto(ctx, file.size);
-    return waitMs > 0 ? { waitMs } : { photoId: object.photoId };
+    const waitMs = await waitToSendFile(ctx, file.size);
+    return waitMs > 0 ? { waitMs } : { fileId: object.photoId };
   },
 });
 
@@ -82,7 +83,7 @@ export const add = mutation({
         "There are already twelve things on the table, the most we can share out fairly. Someone can remove one to make room.",
       );
     }
-    await limitSavingPhoto(ctx, photo.size);
+    await limitSavingFile(ctx, photo.size);
     return await ctx.db.insert("objects", {
       familyId: caller.familyId,
       addedBy: caller._id,
@@ -110,7 +111,7 @@ export const edit = mutation({
       return null;
     }
     const photo = checkPhoto(args.photo);
-    await limitSavingPhoto(ctx, photo.size);
+    await limitSavingFile(ctx, photo.size);
     const photoId = await ctx.storage.store(photo);
     await ctx.db.patch("objects", object._id, { ...words, photoId });
     await ctx.storage.delete(object.photoId);
@@ -123,11 +124,30 @@ export const remove = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const object = await requireOwnObject(ctx, args.secret, args.objectId);
+    await removeOwnStory(ctx, object);
     await ctx.db.delete("objects", object._id);
     await ctx.storage.delete(object.photoId);
     return null;
   },
 });
+
+/** The remover's own Story goes with the Object. Only its speaker may delete any other. */
+async function removeOwnStory(ctx: MutationCtx, object: Doc<"objects">): Promise<void> {
+  const stories = await storiesAbout(ctx, object._id);
+  const others = stories.filter((story) => story.speakerId !== object.addedBy);
+  if (others.length > 0) {
+    const siblings = await siblingsOf(ctx, object.familyId);
+    const names = siblings
+      .filter((sibling) => others.some((story) => story.speakerId === sibling._id))
+      .map((sibling) => sibling.name)
+      .join(" and ");
+    refuse("object_has_stories", `This holds a story from ${names}. Only they can delete it.`);
+  }
+  for (const story of stories) {
+    await ctx.db.delete("stories", story._id);
+    if (story.recordingId) await ctx.storage.delete(story.recordingId);
+  }
+}
 
 /** Only the Sibling who added an Object may change it, while gathering. Other Families learn nothing. */
 async function requireOwnObject(ctx: MutationCtx, secret: string, objectId: Id<"objects">) {

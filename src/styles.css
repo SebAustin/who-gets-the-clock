@@ -122,6 +122,41 @@ h3 {
   font-size: 1.125rem;
 }
 
+.stories,
+.story,
+.telling,
+.telling-form {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.story,
+.telling {
+  width: 100%;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--edge);
+}
+
+.telling-form,
+.telling-form .field {
+  width: 100%;
+}
+
+.story audio {
+  width: 100%;
+}
+
+.words {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
 .confirm {
   flex-basis: 100%;
 }
@@ -221,6 +256,26 @@ input[aria-disabled="true"] {
   scroll-padding-top: 6rem;
 }
 
+.recording-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+}
+
+.recording-bar p {
+  margin: 0;
+  font-weight: 600;
+}
+
 .countdown {
   margin: 3rem 0;
   font-family: ui-serif, Georgia, serif;
@@ -284,6 +339,7 @@ input[type="range"] {
 
 h1:focus,
 h2:focus,
+h4:focus,
 .count:focus,
 .photo:focus {
   outline: none;

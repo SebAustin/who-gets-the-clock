@@ -1,7 +1,7 @@
 import { register as registerRateLimiter } from "@convex-dev/rate-limiter/test";
 import { configure } from "@testing-library/react";
 import { convexTest, type TestConvex } from "convex-test";
-import type { FunctionReference } from "convex/server";
+import { type FunctionReference, getFunctionName } from "convex/server";
 import { ConvexError } from "convex/values";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { vi } from "vitest";
@@ -70,6 +70,15 @@ export class SharedBackend {
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
 
+  /** What outside services answer, by function name, because tests must never reach them. */
+  readonly answers = new Map<string, (args: Args) => Promise<unknown>>();
+
+  async action(fn: FunctionReference<"action">, args: Args): Promise<unknown> {
+    const answer = this.answers.get(getFunctionName(fn));
+    if (!answer) throw new Error(`Give ${getFunctionName(fn)} an answer first`);
+    return await answer(args);
+  }
+
   /** Stands in for the browser's `fetch`, for requests to the server's own address. */
   readonly fetch = async (url: string, init?: RequestInit): Promise<Response> => {
     const { pathname, search } = new URL(url);
@@ -116,6 +125,11 @@ export function useQuery(fn: FunctionReference<"query">, args: Args): unknown {
 
   if (result.error) throw result.error;
   return result.value;
+}
+
+export function useAction(fn: FunctionReference<"action">) {
+  const backend = useBackend();
+  return useCallback((args: Args) => backend.action(fn, args), [backend]);
 }
 
 export function useMutation(fn: FunctionReference<"mutation">) {

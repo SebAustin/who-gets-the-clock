@@ -264,7 +264,7 @@ describe("sealing Points", () => {
     await user.click(on.getByRole("button", { name: "Yes, seal them" }));
 
     const heading = await on.findByRole("heading", { name: "Your points are sealed" });
-    expect(document.activeElement).toBe(heading);
+    await waitFor(() => expect(document.activeElement).toBe(heading));
     expect(on.queryByRole("slider")).toBeNull();
     expect(on.getByText("47 points")).toBeTruthy();
     expect(on.getByText("Waiting for Ana to seal.")).toBeTruthy();

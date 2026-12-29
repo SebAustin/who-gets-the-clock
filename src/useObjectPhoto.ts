@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { photoAddress } from "./lib/photoAddress";
+import { fetchPrivateFile } from "./lib/privateFiles";
 import type { FamilyObject } from "./ObjectsOnTable";
 
 type Loaded = Readonly<{ url?: string; hasFailed: boolean }>;
@@ -19,7 +19,7 @@ export function useObjectPhoto({ id, photoVersion }: FamilyObject, secret: strin
   useEffect(() => {
     const request = new AbortController();
     let url: string | undefined;
-    fetchPhoto(id, secret, request.signal).then(
+    fetchPrivateFile({ kind: "photo", object: id }, secret, request.signal).then(
       (photo) => {
         if (request.signal.aborted) return;
         url = URL.createObjectURL(photo);
@@ -37,13 +37,4 @@ export function useObjectPhoto({ id, photoVersion }: FamilyObject, secret: strin
   }, [id, photoVersion, secret, attempt]);
 
   return { ...loaded, retry: () => setAttempt(attempt + 1) };
-}
-
-async function fetchPhoto(objectId: string, secret: string, signal: AbortSignal): Promise<Blob> {
-  const response = await fetch(photoAddress(objectId), {
-    headers: { Authorization: `Bearer ${secret}` },
-    signal,
-  });
-  if (!response.ok) throw new Error(`Photo request failed with status ${response.status}`);
-  return await response.blob();
 }

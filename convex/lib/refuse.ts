@@ -26,7 +26,16 @@ export type RefusalCode =
   | "points_too_narrow"
   | "already_sealed"
   | "too_many_families"
-  | "too_many_photos";
+  | "too_many_files"
+  | "object_has_stories"
+  | "story_exists"
+  | "story_empty"
+  | "story_too_long"
+  | "story_not_found"
+  | "story_not_yours"
+  | "recording_type"
+  | "recording_size"
+  | "words_unavailable";
 
 export type Refusal = Readonly<{ code: RefusalCode; message: string }>;
 

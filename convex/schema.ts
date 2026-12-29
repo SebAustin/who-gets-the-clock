@@ -37,6 +37,15 @@ export default defineSchema({
     description: v.string(),
     photoId: v.id("_storage"),
   }).index("by_family", ["familyId"]),
+  stories: defineTable({
+    familyId: v.id("families"),
+    objectId: v.id("objects"),
+    speakerId: v.id("siblings"),
+    words: v.string(),
+    recordingId: v.optional(v.id("_storage")),
+  })
+    .index("by_family", ["familyId"])
+    .index("by_object", ["objectId"]),
   /** Apart from `siblings`, so code that shows a Sibling to others never holds their Points. */
   points: defineTable({
     siblingId: v.id("siblings"),

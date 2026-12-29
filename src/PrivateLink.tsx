@@ -149,7 +149,9 @@ function ReplaceLink({ sibling, familyState, onReplace, onNote }: ReplaceProps) 
 function whatReplacingDoes({ name, isYou, hasJoined }: Sibling): string {
   if (isYou) return "Your old link will stop working straight away.";
   const effect = `${name}’s old link will stop working straight away.`;
-  return hasJoined ? `${effect} Everyone will see that you replaced it.` : effect;
+  return hasJoined
+    ? `${effect} Everyone will see that you replaced it. Whoever opens the new link takes over ${name}’s stories, and can delete them.`
+    : effect;
 }
 
 function whatHappensToPoints({ name, isYou, hasJoined }: Sibling, state: Family["state"]) {

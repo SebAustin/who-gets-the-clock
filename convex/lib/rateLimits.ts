@@ -8,7 +8,7 @@ const MB = 1024 * 1024;
 
 /**
  * Convex's free plan holds 1 GB of files, and sends out 1 GB of them a month. Past that the
- * whole app stops, so photos pause first. `capacity` is what can be used at once, `rate` how
+ * whole app stops, so photos and recordings pause first. `capacity` is what can be used at once, `rate` how
  * fast it comes back. Each has a limit for one network address, so that one visitor cannot use
  * up what is there for everyone. Names ending in "Bytes" count bytes, the others requests.
  *
@@ -18,30 +18,37 @@ const MB = 1024 * 1024;
 export const LIMITS = {
   startPerAddress: { kind: "token bucket", rate: 20, period: HOUR, capacity: 20 },
   start: { kind: "token bucket", rate: 200, period: HOUR, capacity: 200 },
-  savePhotoBytesPerAddress: {
+  saveBytesPerAddress: {
     kind: "token bucket",
     rate: 40 * MB,
     period: DAY,
     capacity: 40 * MB,
   },
-  savePhotoBytes: { kind: "token bucket", rate: 20 * MB, period: DAY, capacity: 200 * MB },
-  viewPhotoBytesPerAddress: {
+  saveBytes: { kind: "token bucket", rate: 20 * MB, period: DAY, capacity: 200 * MB },
+  sendBytesPerAddress: {
     kind: "token bucket",
     rate: 60 * MB,
     period: DAY,
     capacity: 60 * MB,
     shards: 6,
   },
-  viewPhotoBytes: {
+  sendBytes: {
     kind: "token bucket",
     rate: 10 * MB,
     period: DAY,
     capacity: 300 * MB,
     shards: 20,
   },
+  /**
+   * Live words cost $0.30 an hour: under $3 a day when each token is used once, as the app does.
+   * A token can be used more than once in its few seconds, so an abuser could spend more. Only an
+   * AssemblyAI account without a payment card truly limits that.
+   */
+  voicePerAddress: { kind: "token bucket", rate: 60, period: DAY, capacity: 60 },
+  voice: { kind: "token bucket", rate: 200, period: DAY, capacity: 200 },
 } as const;
 
-type Shared = "start" | "savePhotoBytes" | "viewPhotoBytes";
+type Shared = "start" | "voice" | "saveBytes" | "sendBytes";
 export type LimitName = keyof typeof LIMITS;
 
 export const rateLimiter = new RateLimiter(components.rateLimiter, LIMITS);
@@ -52,15 +59,20 @@ export async function limitStarting(ctx: MutationCtx): Promise<void> {
   }
 }
 
-export async function limitSavingPhoto(ctx: MutationCtx, bytes: number): Promise<void> {
-  if ((await waitFor(ctx, "savePhotoBytes", bytes)) > 0) {
-    refuse("too_many_photos", "Too many photos were added just now. Please try again later.");
+export async function limitSavingFile(ctx: MutationCtx, bytes: number): Promise<void> {
+  if ((await waitFor(ctx, "saveBytes", bytes)) > 0) {
+    refuse("too_many_files", "Too many photos and recordings were added just now. Please try again later.");
   }
 }
 
-/** How long to wait before this photo can be sent. Zero means now, and counts it. */
-export async function waitToViewPhoto(ctx: MutationCtx, bytes: number): Promise<number> {
-  return await waitFor(ctx, "viewPhotoBytes", bytes);
+/** How long to wait before a photo or recording can be sent. Zero means now, and counts it. */
+export async function waitToSendFile(ctx: MutationCtx, bytes: number): Promise<number> {
+  return await waitFor(ctx, "sendBytes", bytes);
+}
+
+/** How long to wait before another voice can be turned into words. Zero counts one. */
+export async function waitToHearVoice(ctx: MutationCtx): Promise<number> {
+  return await waitFor(ctx, "voice");
 }
 
 /**

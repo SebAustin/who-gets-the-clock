@@ -8,16 +8,17 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://flexible-bulldog-205.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
-- **Partner stack:** convex
-- **Convex features:** schema, indexes, realtime queries, queries, mutations, HTTP actions, scheduled functions, file storage
+- **Partner stack:** convex, assemblyai
+- **Convex features:** schema, indexes, realtime queries, queries, mutations, actions, HTTP actions, scheduled functions, file storage
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
-- **AI models:** none
+- **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-29T11:36:44Z
+- **Last updated:** 2026-12-29T16:58:02Z
 
 ## Partner evidence
 
 - **Convex:** schema, queries, mutations, HTTP actions, scheduled reveal, file storage, website hosting and rate limits (`convex/schema.ts`, `convex/points.ts`, `convex/proposals.ts`, `convex/http.ts`, `convex/convex.config.ts`)
+- **AssemblyAI:** live speech to text for the stories behind objects. The server swaps its key for a short-lived token, and the phone streams sound straight to AssemblyAI's European servers (`convex/voice.ts`, `convex/lib/voice.ts`, `src/lib/liveWords.ts`, `public/voice-chunks.js`)
 
 ## Log
 
@@ -27,5 +28,8 @@ Families start without accounts: the starter gets a private link and everyone el
 ### 2026-12-29 - 058c21f
 Sealing the last points stores the proposal and schedules the reveal in one transaction, and Convex opens it on every phone. Put the first version online: website and server from one address, rate limits counted in bytes, and a Content-Security-Policy. On the live server, four connections sealed at once and the reveal reached them within a few milliseconds of each other, measured from one computer (`convex/proposals.ts`, `convex/convex.config.ts`, `convex/lib/rateLimits.ts`, `tools/contentSecurityPolicy.ts`).
 
-### 2026-12-29 - working tree
+### 2026-12-29 - 16dcca5
 Each person can check the proposal against their own points, behind a button that looks the same on every phone. The family sees whether anyone would swap and what to talk about, never whose it is. The split now avoids swaps whenever that is possible, and says so only when a full search has ruled it out (`convex/proposals.ts`, `convex/lib/noSwaps.ts`, `src/ProposalCheck.tsx`).
+
+### 2026-12-29 - working tree
+Anyone can tell the story behind an object by speaking. Words appear live through AssemblyAI, can be corrected before anyone else sees them, and the family can play the voice back. If the words stop, the recording goes on, and typing always works. Tested against the real service with a computer voice: first words after about 1.5 seconds and the final text word for word. Not yet tried on real phones (`convex/stories.ts`, `convex/voice.ts`, `src/lib/storyDesk.ts`, `src/lib/liveWords.ts`, `src/TellStory.tsx`).

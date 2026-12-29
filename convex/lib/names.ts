@@ -9,6 +9,12 @@ export function tidyText(text: string): string {
   return visible.replace(/ {2,}/g, " ").trim();
 }
 
+/** The same for longer text, where line breaks mean something. */
+export function tidyParagraphs(text: string): string {
+  const lines = text.split(/\r\n?|\n/).map(tidyText);
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 /** Two names with the same key look the same on screen. An empty key means no name. */
 export function nameKey(name: string): string {
   return name.replace(JOINERS, "").toLowerCase();

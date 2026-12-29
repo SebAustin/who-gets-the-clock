@@ -9,7 +9,7 @@ Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.m
 ## How it works
 
 1. **Start.** One person names two to four people. They get their own place at once, and a one-time invite for everyone else.
-2. **Gather.** Everyone adds photos of up to twelve things from their own phone.
+2. **Gather.** Everyone adds photos of up to twelve things from their own phone, and tells the stories behind them. Stories are spoken, with the words appearing live, or typed.
 3. **Choose.** Each person privately spreads 100 points over what matters to them, then seals them.
 4. **Reveal.** When the last person seals, every phone counts down and opens the same proposal: who would receive each thing, and what nobody chose.
 5. **Check.** Everyone sees whether anybody would rather have another person's share. Behind a button, each person can see what every share is worth to them, by their own points.
@@ -29,6 +29,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 - **Points stay private, even after the reveal.** The server never sends one person's points to another. Before the reveal, tests check that nothing another family member can ask depends on your points. Afterwards everyone sees the proposal, which can hint at what others wanted.
 - **The starter cannot use your link.** An invite works once and turns into a personal link the starter never sees.
 - **Photos need a working link.** They are checked on every request, and location details are removed on your phone first.
+- **Voices go to AssemblyAI** while someone speaks, to be turned into words. The app asks first. It uses AssemblyAI's European servers, where AssemblyAI says audio is not used for training. The recording and words are kept in our own storage, and only the person who told a story can delete it.
 - **You still have to trust the server.** Whoever runs it could read its database, points included.
 - **There are no accounts.** Anyone who has your personal link can act as you. A starter could also accept someone else's invite and pass on the link; the app warns people about this but cannot prevent it.
 - **Network addresses are stored as hashes** to limit how many families one place can start and how many photos it can send or load. A hash of an address can be guessed by whoever runs the server.
@@ -36,7 +37,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 
 ## Built with
 
-[Convex](https://convex.dev) is the whole backend: live queries, transactions, scheduled functions, file storage, HTTP actions, website hosting and rate limits. The screens use React, Vite and TypeScript.
+[Convex](https://convex.dev) is the whole backend: live queries, transactions, scheduled functions, file storage, HTTP actions, website hosting and rate limits. [AssemblyAI](https://www.assemblyai.com) turns spoken stories into words, live. The screens use React, Vite and TypeScript.
 
 ## Run it yourself
 
@@ -60,6 +61,8 @@ Then open <http://localhost:5173>.
 | `npm test` | Runs all tests |
 | `npm run build` | Checks types and builds the website |
 | `npm run deploy` | Puts the server and website online with your Convex account |
+
+Live words need an AssemblyAI key: `npx convex env set ASSEMBLYAI_API_KEY`. Without one, stories can still be recorded and typed. Use an account without a payment card, because a token can be used more than once in the ten seconds it lasts.
 
 ## Where things are
 

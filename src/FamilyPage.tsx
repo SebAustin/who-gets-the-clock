@@ -6,6 +6,7 @@ import { focusPageHeading, PageHeading } from "./PageHeading";
 import { PrivateLink } from "./PrivateLink";
 import { ProposalPage } from "./ProposalPage";
 import { StartChoosing } from "./StartChoosing";
+import { StoryDeskProvider } from "./StoryDeskProvider";
 import { type Family, type Invite, type Sibling, useFamily } from "./useFamily";
 
 export function FamilyPage({ secret }: { secret: string }) {
@@ -27,9 +28,11 @@ export function FamilyPage({ secret }: { secret: string }) {
     <>
       <Welcome family={seen} />
       {alert}
-      <Stage family={seen} secret={secret} isOwnPlace={page.isOwnPlace} onClaim={page.claimPlace}>
-        <People family={seen} secret={secret} invites={invites} onReplace={replace} />
-      </Stage>
+      <StoryDeskProvider secret={secret}>
+        <Stage family={seen} secret={secret} isOwnPlace={page.isOwnPlace} onClaim={page.claimPlace}>
+          <People family={seen} secret={secret} invites={invites} onReplace={replace} />
+        </Stage>
+      </StoryDeskProvider>
     </>
   );
 }

@@ -18,12 +18,16 @@ import type * as lib_noSwaps from "../lib/noSwaps.js";
 import type * as lib_photos from "../lib/photos.js";
 import type * as lib_points from "../lib/points.js";
 import type * as lib_rateLimits from "../lib/rateLimits.js";
+import type * as lib_recordings from "../lib/recordings.js";
 import type * as lib_refuse from "../lib/refuse.js";
 import type * as lib_secrets from "../lib/secrets.js";
 import type * as lib_split from "../lib/split.js";
+import type * as lib_voice from "../lib/voice.js";
 import type * as objects from "../objects.js";
 import type * as points from "../points.js";
 import type * as proposals from "../proposals.js";
+import type * as stories from "../stories.js";
+import type * as voice from "../voice.js";
 
 import type {
   ApiFromModules,
@@ -42,12 +46,16 @@ declare const fullApi: ApiFromModules<{
   "lib/photos": typeof lib_photos;
   "lib/points": typeof lib_points;
   "lib/rateLimits": typeof lib_rateLimits;
+  "lib/recordings": typeof lib_recordings;
   "lib/refuse": typeof lib_refuse;
   "lib/secrets": typeof lib_secrets;
   "lib/split": typeof lib_split;
+  "lib/voice": typeof lib_voice;
   objects: typeof objects;
   points: typeof points;
   proposals: typeof proposals;
+  stories: typeof stories;
+  voice: typeof voice;
 }>;
 
 /**

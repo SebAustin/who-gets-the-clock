@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
 import { ObjectsOnTable } from "./ObjectsOnTable";
+import { StoryDeskProvider } from "./StoryDeskProvider";
 import { shrinkPhoto } from "./lib/shrinkPhoto";
 import { BackendContext, SharedBackend } from "./testing/phones";
 
@@ -21,7 +22,9 @@ function phone(secret: string) {
   return within(
     render(
       <BackendContext value={backend}>
-        <ObjectsOnTable secret={secret} />
+        <StoryDeskProvider secret={secret}>
+          <ObjectsOnTable secret={secret} />
+        </StoryDeskProvider>
       </BackendContext>,
     ).container,
   );
@@ -201,7 +204,7 @@ describe("changing what you added", () => {
 
     await onBen.findByRole("button", { name: "Edit Clock" });
     await onAna.findByRole("heading", { name: "Clock" });
-    expect(onAna.queryByRole("button", { name: /Clock/ })).toBeNull();
+    expect(onAna.queryByRole("button", { name: /^(Edit|Remove) Clock/ })).toBeNull();
   });
 
   test("corrects the words without needing a new photo", async () => {

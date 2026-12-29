@@ -16,6 +16,8 @@ The starter creates everyone's links and passes them on. If those links stayed v
 - Replacing the link of someone who has joined must erase their Points, at any stage, so that the new link never shows them to someone else. A Proposal already made stands, because everyone has seen it or is about to. It stores only what the whole Family sees. How a Sibling values each Share is worked out from their own Points when they ask, so it disappears with those Points.
 - Photos are served only to a request that carries a working personal link, so a replaced link loses them at once.
 
+- Stories stay when a link is replaced, because they belong to the Family. The new link takes them over, so its holder can delete them or tell new ones in that name. The app says so before replacing. Locking them would stop someone who simply lost their phone from deleting their own voice.
+
 ## What this cannot prevent
 
 - A starter can accept someone else's invite. If they keep it to themselves, that person's invite fails and they will ask why. If they pass on the personal link it became, both can open the place. We warn anyone who opens a personal link on a phone that did not make it, but without accounts we cannot stop it.

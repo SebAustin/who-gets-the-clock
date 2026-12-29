@@ -6,6 +6,7 @@ import { messageFrom } from "./lib/errors";
 import { type ObjectDraft, ObjectForm } from "./ObjectForm";
 import { ObjectPhoto } from "./ObjectPhoto";
 import type { FamilyObject } from "./ObjectsOnTable";
+import { Stories } from "./Stories";
 import { useObjectPhoto } from "./useObjectPhoto";
 
 type Props = Readonly<{ object: FamilyObject; secret: string; onRemoved: () => void }>;
@@ -44,6 +45,7 @@ export function ObjectCard({ object, secret, onRemoved }: Props) {
       {photo}
       <h3>{object.name}</h3>
       <p className="note">Added by {object.isYours ? "you" : object.addedBy}</p>
+      <Stories secret={secret} objectId={object.id} objectName={object.name} />
       {object.isYours && (
         <div className="row">
           <button
@@ -93,7 +95,7 @@ function RemoveObject({ object, secret, onRemoved }: Props) {
       </button>
       {isConfirming && (
         <div className="confirm">
-          <p>This takes it and its photo off everyone’s table.</p>
+          <p>This takes it, its photo and any story you told about it off everyone’s table.</p>
           <button type="button" disabled={isRemoving} onClick={() => void remove()}>
             {isRemoving ? "Removing…" : `Yes, remove ${object.name}`}
           </button>

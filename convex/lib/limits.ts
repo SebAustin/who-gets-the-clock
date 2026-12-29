@@ -11,3 +11,6 @@ export const MAX_DESCRIPTION_LENGTH = 200;
 export const REVEAL_SECONDS = 5;
 /** Phones shrink photos well below this before sending them. */
 export const MAX_PHOTO_BYTES = 1024 * 1024;
+export const MAX_STORY_LENGTH = 3000;
+/** Two minutes take about 0.5 MB, but some phones record at a higher quality than we ask for. */
+export const MAX_RECORDING_BYTES = 2.5 * 1024 * 1024;
