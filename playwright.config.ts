@@ -4,12 +4,17 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "browser",
   testMatch: "*.journey.ts",
-  timeout: 45_000,
+  timeout: 60_000,
+  fullyParallel: true,
   reporter: "list",
   use: {
-    ...devices["Pixel 7"],
     channel: "chrome",
+    actionTimeout: 8_000,
     baseURL: process.env.SITE ?? "http://localhost:5173",
     screenshot: "only-on-failure",
   },
+  projects: [
+    { name: "phone", use: devices["Pixel 7"] },
+    { name: "laptop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+  ],
 });

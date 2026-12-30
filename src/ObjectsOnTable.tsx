@@ -31,7 +31,9 @@ export function ObjectsOnTable({ secret }: { secret: string }) {
         </span>
       </h2>
       {objects.length === 0 && (
-        <p>Nothing is on the table yet. Start with something that has a story.</p>
+        <div className="empty">
+          <p>Nothing is on the table yet. Start with something that has a story.</p>
+        </div>
       )}
       <ul className="objects">
         {objects.map((object) => (

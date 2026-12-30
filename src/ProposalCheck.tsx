@@ -66,10 +66,23 @@ export function OwnCheckCard({ proposal, objects, ownCheck, isShown, onToggle }:
         </p>
       )}
       {isShown && ownCheck && (
-        <IsItYou proposal={proposal} objects={objects} ownCheck={ownCheck} />
+        <>
+          <IsItYou proposal={proposal} objects={objects} ownCheck={ownCheck} />
+          <ul className="worth">
+            {proposal.shares.map(({ siblingId, name, isYou }) => (
+              <li key={siblingId}>
+                {isYou ? "Your" : `${name}’s`} share: {countOf(worthOf(ownCheck, siblingId))}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );
+}
+
+function worthOf({ scores }: NonNullable<OwnCheck>, siblingId: string): number {
+  return scores.find((score) => score.siblingId === siblingId)?.points ?? 0;
 }
 
 type IsItYouProps = SharedProps & Readonly<{ ownCheck: NonNullable<OwnCheck> }>;
@@ -86,15 +99,13 @@ function IsItYou({ proposal, objects, ownCheck }: IsItYouProps) {
     );
   }
 
-  const worth = (siblingId: string) =>
-    ownCheck.scores.find((score) => score.siblingId === siblingId)?.points ?? 0;
   const theirs = proposal.shares.find(({ objectIds }) => objectIds.includes(wanted.id));
   const yours = proposal.shares.find(({ isYou }) => isYou);
   if (!theirs || !yours) return null;
   return (
     <p>
       <strong>This is about you.</strong> {theirs.name}’s share is worth{" "}
-      {countOf(worth(theirs.siblingId))} to you, and yours {worth(yours.siblingId)}. What you want
+      {countOf(worthOf(ownCheck, theirs.siblingId))} to you, and yours {worthOf(ownCheck, yours.siblingId)}. What you want
       most in it is {quoted(wanted.name)}. It’s up to you whether to say so.
     </p>
   );

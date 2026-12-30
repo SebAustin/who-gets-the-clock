@@ -18,6 +18,7 @@ describe("the Content-Security-Policy", () => {
       "default-src": ["'none'"],
       "script-src": ["'self'"],
       "style-src": ["'self'"],
+      "font-src": ["'self'"],
       "img-src": ["blob:", "data:"],
       "connect-src": ["'self'", SERVER, "wss://happy-otter-123.convex.cloud",
         "wss://streaming.eu.assemblyai.com",

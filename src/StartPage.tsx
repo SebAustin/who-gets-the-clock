@@ -2,6 +2,7 @@ import { useMutation } from "convex/react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api } from "../convex/_generated/api";
+import clock from "../samples/clock.svg?inline";
 import { MAX_SIBLINGS, MIN_SIBLINGS } from "../convex/lib/limits";
 import { messageFrom } from "./lib/errors";
 import { hashFor } from "./lib/links";
@@ -19,7 +20,12 @@ const FIRST_PEOPLE: readonly Person[] = [0, 1, 2].map((id) => ({ id, name: "" })
 export function StartPage({ hasDeleted = false }: { hasDeleted?: boolean }) {
   return (
     <>
-      <PageHeading>Who Gets the Clock</PageHeading>
+      <div className="hero">
+        <div className="photo">
+          <img src={clock} alt="" width="1000" height="750" />
+        </div>
+        <PageHeading isTag>Who Gets the Clock</PageHeading>
+      </div>
       {hasDeleted && <Deleted />}
       <p className="lead">
         A private, fair way to share out the things in a family home, when a parent has died or

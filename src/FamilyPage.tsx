@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { QUIET_DAYS } from "../convex/lib/limits";
 import { SAMPLE_HOURS } from "../convex/lib/samples";
 import { ChoosePoints } from "./ChoosePoints";
@@ -55,6 +55,9 @@ type StageProps = Readonly<{
 
 /** What the Family is doing now. */
 function Stage({ family, secret, isOwnPlace, onClaim, children: people }: StageProps) {
+  // Only someone who watched the countdown sees the tags turn over.
+  const hasCountedDown = useRef(false);
+  if (family.state === "revealing") hasCountedDown.current = true;
   const warning = !isOwnPlace && (
     <SentLinkWarning isChoiceAhead={isChoiceAhead(family)} onClaim={onClaim} />
   );
@@ -83,7 +86,7 @@ function Stage({ family, secret, isOwnPlace, onClaim, children: people }: StageP
       return (
         <>
           {warning}
-          <ProposalPage secret={secret} family={family} />
+          <ProposalPage secret={secret} family={family} isReveal={hasCountedDown.current} />
           {people}
         </>
       );
@@ -263,7 +266,7 @@ function Person({ sibling, state }: { sibling: Sibling; state: Family["state"] }
         {sibling.name}
         {sibling.isYou && <span className="note"> (you)</span>}
       </h2>
-      <span className={isDone(sibling, state) ? "tag done" : "tag"}>
+      <span className={isDone(sibling, state) ? "status done" : "status"}>
         {statusOf(sibling, state)}
       </span>
     </div>

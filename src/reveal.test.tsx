@@ -143,6 +143,17 @@ describe("the Reveal", () => {
     expect(document.activeElement?.textContent).toBe("Hello, Ana");
   });
 
+  test("comes before any checks, so that nobody misses the tags turning over", async () => {
+    const on = phone("Ana");
+    await seal("Ben", DIFFERENT);
+    await on.findByText("5");
+    await wait(6);
+    const share = await on.findByRole("region", { name: "For Ana (you)" });
+    const check = on.getByRole("region", { name: "Your own check" });
+    expect(share.compareDocumentPosition(check) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(share.closest(".just-revealed")).not.toBeNull();
+  });
+
   test("is there for someone who comes back later", async () => {
     await seal("Ben", DIFFERENT);
     await wait(6);
@@ -226,7 +237,7 @@ describe("checking the Proposal with your own Points", () => {
       const own = await phone(name).findByRole("region", { name: "Your own check" });
       looks.push(own.textContent);
       await wait(1);
-      expect(document.body.textContent).not.toMatch(/about you|to you, and yours|points to you/);
+      expect(document.body.textContent).not.toMatch(/about you|to you, and yours|Your share:/);
     }
     expect(new Set(looks).size).toBe(1);
   });
@@ -235,14 +246,14 @@ describe("checking the Proposal with your own Points", () => {
     await seal("Ben", DIFFERENT);
     await wait(6);
     const on = phone("Ana");
-    await openOwnCheck(on);
-    const anas = on.getByRole("region", { name: "For Ana (you)" });
-    expect(await within(anas).findByText("Worth 50 points to you")).toBeTruthy();
+    const own = within(await openOwnCheck(on));
+    const worth = (await own.findAllByRole("listitem")).map((item) => item.textContent);
+    expect(worth).toEqual(["Your share: 50 points", "Ben’s share: 50 points"]);
     expect(on.getByText(/No other share is worth more to you than yours/)).toBeTruthy();
 
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(on.getByRole("button", { name: "Hide my own check" }));
-    expect(on.queryByText(/points to you/)).toBeNull();
+    expect(on.queryByText(/Your share/)).toBeNull();
     expect(on.getByRole("button", { name: "Show my own check" })).toBeTruthy();
   });
 
@@ -270,7 +281,10 @@ describe("checking the Proposal with your own Points", () => {
       expect(seen.textContent).toMatch(/may be able to guess/);
       const own = await openOwnCheck(on);
       expect(within(own).getByText(/This isn’t about you/)).toBeTruthy();
-      expect(own.textContent).not.toMatch(/Cleo/);
+      // The list of shares names everyone alike. No sentence may say whose Gap it is.
+      const sentences = [...own.querySelectorAll("p")].map((p) => p.textContent).join(" ");
+      expect(sentences).not.toMatch(/Cleo/);
+      expect(within(own).getAllByRole("listitem")).toHaveLength(3);
       expect(on.queryByRole("heading", { name: "Nobody would swap" })).toBeNull();
       expect(document.body.textContent).not.toMatch(/\bfair/i);
     }
@@ -326,6 +340,6 @@ describe("checking the Proposal with your own Points", () => {
 
     expect(await within(own).findByText(/Your points were erased/)).toBeTruthy();
     expect(on.getByRole("region", { name: TALK })).toBeTruthy();
-    expect(on.queryByText(/about you|worth more to you|points to you/)).toBeNull();
+    expect(on.queryByText(/about you|worth more to you|Your share:/)).toBeNull();
   });
 });

@@ -12,7 +12,8 @@ export function contentSecurityPolicy(convexUrl: string | undefined): string {
     "default-src": "'none'",
     "script-src": "'self'",
     "style-src": "'self'",
-    // Photos are fetched with the private link, then shown from memory. `data:` is the icon.
+    "font-src": "'self'",
+    // Photos are fetched with the private link, then shown from memory. `data:` is for our own.
     "img-src": "blob: data:",
     "connect-src": `'self' ${origin} ${origin.replace(/^http/, "ws")} ${LIVE_WORDS_ORIGIN}`,
     "media-src": "blob:",

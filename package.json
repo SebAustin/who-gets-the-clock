@@ -17,11 +17,14 @@
   "dependencies": {
     "@convex-dev/rate-limiter": "^0.5.0",
     "@convex-dev/static-hosting": "^0.2.2",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@fontsource/kalam": "^6.0.0",
     "convex": "^1.52.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@edge-runtime/vm": "^5.0.0",
     "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",

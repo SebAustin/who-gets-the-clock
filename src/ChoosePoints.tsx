@@ -52,7 +52,7 @@ export function ChoosePoints({ secret, family }: Props) {
       <ul className="objects">
         {objects.map((object) => (
           <li className="card" key={object.id}>
-            <ObjectSummary object={object} secret={secret} />
+            <ObjectSummary object={object} secret={secret} hasTag />
             {isSealed ? (
               <p>{countOf(valueOf(object))}</p>
             ) : (
@@ -84,7 +84,7 @@ function HowItWorks({ siblingCount }: { siblingCount: number }) {
   return (
     <>
       <p>
-        Give the most to what matters most to you, whatever it is worth in money. Nobody else
+        Give the most to what matters most to you, however small it is. Nobody else
         in your family is shown your points, now or later.
       </p>
       <p className="note">

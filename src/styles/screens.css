@@ -1,0 +1,513 @@
+/* How the things on the table are laid out on each screen. */
+
+.people,
+.checks,
+.objects {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The start page: the clock itself, with the name on its tag. */
+.hero {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+.hero .photo {
+  rotate: -1deg;
+}
+
+.hero .photo img {
+  max-height: none;
+}
+
+.hero h1 {
+  margin: -2.25rem 0 0 0.75rem;
+  padding: 0.75rem 1.125rem 0.5rem 2.75rem;
+  font-size: 1.5625rem;
+}
+
+@media (min-width: 52rem) {
+  .hero .photo {
+    width: 30rem;
+  }
+
+  .hero h1 {
+    font-size: 2.75rem;
+  }
+}
+
+/* One sheet with everyone's name on it. */
+.people {
+  gap: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.125rem;
+}
+
+.people .card {
+  background: none;
+  border: 0;
+}
+
+.people .card + .card {
+  border-top: 1px solid var(--line);
+}
+
+.people h2 {
+  font-family: var(--hand);
+  font-size: 1.375rem;
+}
+
+.people h2 .note {
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+.status {
+  font-size: 0.9375rem;
+  color: var(--soft-ink);
+}
+
+.status.done {
+  font-weight: 700;
+  color: var(--done);
+}
+
+/* Each thing: its photo, with its tag tied on. */
+.objects {
+  gap: 2.75rem 2rem;
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .objects {
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  }
+}
+
+.objects > .card {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+:where(.objects > .card:nth-child(odd)) > .photo {
+  rotate: -0.6deg;
+}
+
+:where(.objects > .card:nth-child(even)) > .photo {
+  rotate: 0.5deg;
+}
+
+.objects > .card > .luggage {
+  margin: -1.875rem 0 0 0.625rem;
+  font-size: 1.375rem;
+}
+
+.empty {
+  display: grid;
+  margin-top: 1rem;
+  place-content: center;
+  min-height: 11rem;
+  padding: 1.5rem;
+  text-align: center;
+  border: 2px dashed var(--edge);
+}
+
+.empty p {
+  margin: 0;
+}
+
+.object-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.125rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.object-form .photo {
+  rotate: none;
+}
+
+/* Already on a sheet of its own. */
+.card > .object-form:only-child {
+  padding: 0;
+  border: 0;
+}
+
+.stories,
+.story,
+.telling,
+.telling-form {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.stories {
+  width: 100%;
+}
+
+.story,
+.telling {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.story h4 {
+  font-family: var(--hand);
+  font-size: 1.125rem;
+}
+
+.telling-form,
+.telling-form .field,
+.story audio {
+  width: 100%;
+}
+
+.words {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* The mark matters as much as the colour: not everyone sees the difference between two blues. */
+.answers {
+  justify-content: start;
+}
+
+.answers button[aria-pressed="false"] {
+  color: var(--accent);
+  background: none;
+}
+
+.answers button[aria-pressed="true"]::before {
+  content: "✓ ";
+  content: "✓ " / "";
+}
+
+.sample {
+  margin: 1.25rem 0;
+  background: var(--shade);
+  border-color: var(--edge);
+}
+
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats a {
+  display: grid;
+  place-content: center;
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 1rem 0.25rem;
+  font-family: var(--hand);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 0.1875rem;
+}
+
+.seats a[aria-current] {
+  color: #fff;
+  background: var(--accent);
+}
+
+.worth {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.share-list + .checks {
+  margin-top: 3.5rem;
+}
+
+.next-step,
+.people + section {
+  margin-top: 3rem;
+}
+
+/* Choosing. The count stays in sight while scrolling, so nobody has to do sums. */
+.choosing .photo img {
+  max-height: 13rem;
+}
+
+.points-left {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: 1.5rem;
+  padding: 0.625rem 0;
+  background: var(--linen);
+  border-bottom: 2px solid var(--stripe);
+}
+
+.points-left p {
+  margin: 0;
+}
+
+.points-left .count {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.points-control {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr 2.75rem;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+}
+
+.points-control p {
+  grid-column: 1 / -1;
+  max-width: none;
+  font-weight: 700;
+  text-align: center;
+}
+
+.points-control button {
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.recording-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border: 2px solid var(--string);
+}
+
+.recording-bar p {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* The countdown hangs on one large tag, still to be written on. */
+.countdown {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 11rem;
+  height: 15rem;
+  margin: 5.5rem auto 3rem;
+  padding-top: 3rem;
+  font-family: var(--hand);
+  font-size: 6.5rem;
+  font-weight: 700;
+  line-height: 1;
+  transform-origin: 50% -5.5rem;
+  filter: drop-shadow(0 0.25rem 0.375rem #1e2a4440);
+}
+
+.countdown::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background:
+    radial-gradient(
+      circle at 50% 1.875rem,
+      var(--linen) 0.5rem,
+      var(--string) 0.5625rem 0.8125rem,
+      #0000 0.875rem
+    ),
+    var(--manila);
+  clip-path: polygon(2.25rem 0, calc(100% - 2.25rem) 0, 100% 2.25rem, 100% 100%, 0 100%, 0 2.25rem);
+}
+
+.countdown::after {
+  position: absolute;
+  top: -5.5rem;
+  left: calc(50% - 0.0625rem);
+  width: 0.125rem;
+  height: 6.75rem;
+  content: "";
+  background: var(--string);
+}
+
+.countdown span {
+  display: inline-block;
+}
+
+/* The Proposal: now the tags say who each thing is for, and its name is written on the photo. */
+.share {
+  margin-top: 3.5rem;
+}
+
+.share > .luggage {
+  z-index: 1;
+  margin: 0 0 -0.75rem 0.625rem;
+  font-size: 1.75rem;
+}
+
+/* This tag lies on top of its photos, so its string goes down to them. */
+.share > .luggage::after {
+  top: 50%;
+  bottom: auto;
+  border-width: 0.125rem 0 0 0.125rem;
+  border-radius: 0.875rem 0 0;
+}
+
+.share.unchosen > .luggage::before {
+  background: var(--shade);
+}
+
+.share.unchosen > .luggage {
+  padding-left: 1.5rem;
+}
+
+.share.unchosen > .luggage::after {
+  display: none;
+}
+
+.share > p {
+  margin: 1.25rem 0 0 0.625rem;
+}
+
+.share .objects {
+  gap: 1.5rem 2rem;
+}
+
+.share .objects > .card {
+  padding: 0.5rem 0.5rem 0.875rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 0.125rem 0.375rem #1e2a4433;
+}
+
+.share .objects > .card > :not(.photo) {
+  margin-inline: 0.5rem;
+  width: auto;
+}
+
+.share .photo {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  rotate: none;
+}
+
+.share .photo img {
+  max-height: 15rem;
+}
+
+.share h3 {
+  font-family: var(--hand);
+  font-size: 1.375rem;
+}
+
+/* The moment people remember: the tags turn over, one after another. Only the first time, and
+   only for people who haven't asked for less movement. All of them can be read within two seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  .countdown {
+    animation: swing 2.5s ease-in-out 2 alternate;
+  }
+
+  .countdown span {
+    animation: write 400ms ease-out;
+  }
+
+  .just-revealed .share {
+    animation: lay-down 500ms ease-out backwards;
+  }
+
+  .just-revealed .share > .luggage {
+    animation: turn-over 900ms cubic-bezier(0.3, 0.1, 0.2, 1) backwards;
+  }
+
+  .just-revealed .share:nth-of-type(2),
+  .just-revealed .share:nth-of-type(2) > .luggage {
+    animation-delay: 250ms;
+  }
+
+  .just-revealed .share:nth-of-type(3),
+  .just-revealed .share:nth-of-type(3) > .luggage {
+    animation-delay: 500ms;
+  }
+
+  .just-revealed .share:nth-of-type(n + 4),
+  .just-revealed .share:nth-of-type(n + 4) > .luggage {
+    animation-delay: 750ms;
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-2.5deg);
+  }
+
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes write {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lay-down {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes turn-over {
+  from {
+    color: transparent;
+    transform: perspective(40rem) rotateX(180deg);
+  }
+
+  49% {
+    color: transparent;
+  }
+
+  50% {
+    color: var(--ink);
+  }
+
+  to {
+    transform: perspective(40rem) rotateX(0);
+  }
+}
+
+/* When someone has chosen their own colours, a filled background says nothing. */
+@media (forced-colors: active) {
+  .seats a[aria-current] {
+    text-decoration: underline;
+    border-width: 3px;
+  }
+
+  .countdown {
+    border: 2px solid;
+  }
+
+  .countdown::before,
+  .countdown::after {
+    display: none;
+  }
+}

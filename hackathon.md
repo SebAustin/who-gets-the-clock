@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-29T18:55:01Z
+- **Last updated:** 2026-12-29T19:13:05Z
 
 ## Partner evidence
 
@@ -40,5 +40,8 @@ Each person accepts the proposal or asks to talk, live on every phone, and the f
 ### 2026-12-29 - c81ef6e
 One click on the start page opens a sample family of the visitor's own. They are Ana, Ben and Cleo have already sealed, and they can switch seats. In a second sample everyone wants the clock, and a test proves that it always leaves something to talk about. Samples use the same functions and screens as real families and are deleted after 24 hours. A browser test at phone size runs from the first click to the reveal (`convex/samples.ts`, `src/TrySample.tsx`, `src/SampleBar.tsx`, `browser/sample.journey.ts`).
 
-### 2026-12-29 - working tree
+### 2026-12-29 - 81ef4d3
 Anyone in the family can save every photo, story and voice as one web page that opens offline, without the app and without anybody's points. The person who started can delete the family for everyone at once, and a daily job removes families about 30 days after they were last used. Tests ask the schema for its tables, so a table added later can't be forgotten by deletion (`src/lib/memories.ts`, `src/KeepOrDelete.tsx`, `convex/cleanup.ts`, `convex/crons.ts`, `convex/lib/removeFamily.ts`).
+
+### 2026-12-29 - working tree
+The whole journey now looks like a kitchen table: photos and handwritten luggage tags on a striped linen runner. At the reveal the tags turn over, one after another, to show who each thing is for. A browser test walks through 15 screens at phone and laptop size, checks each against WCAG 2.2 AA with axe, and makes sure nothing sticks out when text is twice as large (`src/styles/`, `browser/looks.journey.ts`).

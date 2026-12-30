@@ -40,7 +40,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 
 ## Built with
 
-[Convex](https://convex.dev) is the whole backend: live queries, transactions, scheduled functions, file storage, HTTP actions, website hosting and rate limits. [AssemblyAI](https://www.assemblyai.com) turns spoken stories into words, live. The screens use React, Vite and TypeScript.
+[Convex](https://convex.dev) is the whole backend: live queries, transactions, scheduled functions, file storage, HTTP actions, website hosting and rate limits. [AssemblyAI](https://www.assemblyai.com) turns spoken stories into words, live. The screens use React, Vite and TypeScript, with the typefaces Atkinson Hyperlegible, made for people with poor sight, and Kalam for what a family would write by hand. Both are under the SIL Open Font License.
 
 ## Run it yourself
 
@@ -62,7 +62,7 @@ Then open <http://localhost:5173>.
 | Command | What it does |
 |---|---|
 | `npm test` | Runs all tests |
-| `npm run test:browser` | Goes through the sample in Chrome at phone size. Needs both servers running, or `SITE=` and an address |
+| `npm run test:browser` | Goes through every screen in Chrome at phone and laptop size, with an accessibility check (WCAG 2.2 AA). Needs both servers running, or `SITE=` and an address |
 | `npm run samples` | Packs the pictures and voices in `samples/` for the server |
 | `npm run build` | Checks types and builds the website |
 | `npm run deploy` | Puts the server and website online with your Convex account |

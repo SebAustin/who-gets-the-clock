@@ -42,7 +42,7 @@ export function TellStory({ secret, objectId, objectName, takeFocus, onKeeping }
         aria-label={`Tell a story about ${objectName}`}
         onClick={open}
       >
-        Tell a story about this
+        Tell a story
       </button>
     );
   }

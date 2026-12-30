@@ -1,0 +1,9 @@
+@import "@fontsource/atkinson-hyperlegible/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible/latin-700.css";
+@import "@fontsource/atkinson-hyperlegible/latin-ext-400.css";
+@import "@fontsource/atkinson-hyperlegible/latin-ext-700.css";
+@import "@fontsource/kalam/latin-700.css";
+@import "@fontsource/kalam/latin-ext-700.css";
+@import "./base.css";
+@import "./table.css";
+@import "./screens.css";

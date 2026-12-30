@@ -43,7 +43,7 @@ export function ObjectCard({ object, secret, onRemoved }: Props) {
   return (
     <>
       {photo}
-      <h3>{object.name}</h3>
+      <h3 className="luggage">{object.name}</h3>
       <p className="note">Added by {object.isYours ? "you" : object.addedBy}</p>
       <Stories secret={secret} objectId={object.id} objectName={object.name} />
       {object.isYours && (

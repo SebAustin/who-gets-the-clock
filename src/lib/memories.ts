@@ -92,14 +92,15 @@ async function asData(blob: Blob): Promise<string> {
 }
 
 const STYLE = `
-body { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 4rem; font: 1.0625rem/1.5 system-ui, sans-serif; color: #33271c; background: #f3ebdf; }
-h1, h2, h3 { font-family: ui-serif, Georgia, serif; line-height: 1.2; overflow-wrap: anywhere; }
-section { margin: 2rem 0; padding: 1rem; background: #fffaf1; border: 1px solid #ddcdb6; border-radius: .5rem; }
-img { display: block; width: 100%; border-radius: .375rem; }
-article { margin-top: 1rem; padding-left: .75rem; border-left: 3px solid #a08a70; }
+body { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; font: 1.0625rem/1.5 "Atkinson Hyperlegible", system-ui, sans-serif; color: #1e2a44; background: #e6ecea; }
+h1, h2, h3 { font-family: Kalam, "Bradley Hand", "Segoe Print", cursive; line-height: 1.2; overflow-wrap: anywhere; }
+section { margin: 2.5rem 0; padding: .5rem .5rem 1rem; background: #fff; border: 1px solid #a9b9bf; }
+section > :not(img) { margin-inline: .5rem; }
+img { display: block; width: 100%; }
+article { margin-top: 1rem; padding: .25rem 1rem 1rem; border: 1px solid #a9b9bf; }
 audio { width: 100%; }
 .words { white-space: pre-line; overflow-wrap: anywhere; }
-.note { color: #6a5745; }`;
+.note { color: #495873; }`;
 
 /**
  * One page with everything inside it, so it opens anywhere, without this app or a connection.
