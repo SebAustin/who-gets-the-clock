@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-30T10:58:08Z
+- **Last updated:** 2026-12-30T11:37:46Z
 
 ## Partner evidence
 
@@ -56,5 +56,11 @@ Prepared the Week 3 entry: a cover image and screens taken from the live app, an
 ### 2026-12-30 - 3fdfb4f
 Ben and Cleo can be heard in the sample family, in synthetic voices, and the app says the voices are made up (`samples/`, `convex/lib/sampleFiles.ts`, `src/SampleBar.tsx`).
 
-### 2026-12-30 - working tree
+### 2026-12-30 - 8be9bb8
 Made a demo video of the live app. While making it, an AI agent that knew nothing about the project walked through both samples, which is not the same as watching a person. From what it found: a voice now starts after one tap where the phone allows it, starting one voice stops another, and the private check says "Someone else would rather swap" instead of "This isn't about you". The README now says that the live words were exact in three of five takes, not always (`src/StoryCard.tsx`, `src/ProposalCheck.tsx`, `README.md`).
+
+### 2026-12-30 - 9b8584f
+GitHub now plays both sample families in a real browser on every push, against a Convex server made for that run. A copy with a deliberately broken phone layout passed the older checks and failed this one (`.github/workflows/check.yml`).
+
+### 2026-12-30 - b2b44f8
+The result can be seen at a glance: small prints side by side on a phone, one column per person on a laptop, with stories folded until someone opens them. On a phone the page went from about six screens to four. What the app found, your own check and your answer now share one sheet of paper. The plus and minus buttons move five points at a time, and the count says when points can be sealed (`src/Stories.tsx`, `src/ChoosePoints.tsx`, `src/ProposalPage.tsx`, `src/styles/`).

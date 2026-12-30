@@ -211,8 +211,15 @@
   justify-content: start;
 }
 
+/* Neither answer moves or outweighs the other when one of them is ticked. */
 .answers button {
-  padding-inline: 0.875rem;
+  flex: 1 1 100%;
+}
+
+@media (min-width: 30rem) {
+  .answers button {
+    flex: 0 0 12rem;
+  }
 }
 
 .answers button[aria-pressed="false"] {
