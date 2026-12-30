@@ -227,3 +227,12 @@ input[aria-disabled="true"] {
   width: 100%;
   flex-wrap: nowrap;
 }
+
+/* The buttons go below the link where there is no room beside it. */
+.link .row {
+  flex-wrap: wrap;
+}
+
+.link input {
+  flex-basis: 5rem;
+}
