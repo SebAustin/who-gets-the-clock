@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useState } from "react";
 import { QUIET_DAYS } from "../convex/lib/limits";
 import { SAMPLE_HOURS } from "../convex/lib/samples";
 import { ChoosePoints } from "./ChoosePoints";
@@ -56,8 +56,8 @@ type StageProps = Readonly<{
 /** What the Family is doing now. */
 function Stage({ family, secret, isOwnPlace, onClaim, children: people }: StageProps) {
   // Only someone who watched the countdown sees the tags turn over.
-  const hasCountedDown = useRef(false);
-  if (family.state === "revealing") hasCountedDown.current = true;
+  const [hasCountedDown, setHasCountedDown] = useState(false);
+  if (family.state === "revealing" && !hasCountedDown) setHasCountedDown(true);
   // Anyone may look at a sample from any seat, such as with the code for a second phone.
   const warning = !isOwnPlace && !family.isSample && (
     <SentLinkWarning isChoiceAhead={isChoiceAhead(family)} onClaim={onClaim} />
@@ -87,7 +87,7 @@ function Stage({ family, secret, isOwnPlace, onClaim, children: people }: StageP
       return (
         <>
           {warning}
-          <ProposalPage secret={secret} family={family} isReveal={hasCountedDown.current} />
+          <ProposalPage secret={secret} family={family} isReveal={hasCountedDown} />
           {people}
         </>
       );

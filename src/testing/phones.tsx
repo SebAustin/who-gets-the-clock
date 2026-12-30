@@ -123,7 +123,8 @@ export function useQuery(fn: FunctionReference<"query">, args: Args): unknown {
       isCurrent = false;
       stop();
     };
-    // `api.x.y` is a new proxy on every access, so it cannot be a dependency.
+    // `api.x.y` is a new proxy on every access, so it cannot be a dependency, here and below.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [backend, key]);
 
   if (result.error) throw result.error;
@@ -132,10 +133,12 @@ export function useQuery(fn: FunctionReference<"query">, args: Args): unknown {
 
 export function useAction(fn: FunctionReference<"action">) {
   const backend = useBackend();
+  // oxlint-disable-next-line react/exhaustive-deps
   return useCallback((args: Args) => backend.action(fn, args), [backend]);
 }
 
 export function useMutation(fn: FunctionReference<"mutation">) {
   const backend = useBackend();
+  // oxlint-disable-next-line react/exhaustive-deps
   return useCallback((args: Args) => backend.mutation(fn, args), [backend]);
 }

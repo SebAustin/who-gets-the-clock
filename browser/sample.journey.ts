@@ -72,3 +72,21 @@ test("where everyone wants the clock, there is something to talk about", async (
   const talk = page.getByRole("region", { name: "Something to talk about" });
   await expect(talk).toContainText("Dad’s clock", { timeout: 15_000 });
 });
+
+test("one tap plays a voice, and another voice stops the first", async ({ page }) => {
+  await page.getByRole("button", { name: "Try the sample" }).click();
+  const stateOf = (whose: string) =>
+    page.getByLabel(`${whose}’s voice`).evaluate((voice: HTMLAudioElement) => {
+      if (voice.ended) return "ended by itself";
+      return voice.paused ? "stopped" : voice.currentTime > 0 ? "playing" : "starting";
+    });
+  const soon = { timeout: 15_000 };
+
+  await page.getByRole("button", { name: "Listen to Ben’s story" }).click();
+  await expect.poll(() => stateOf("Ben"), soon).toBe("playing");
+  // Over and over, so that Ben can't finish by himself while Cleo's voice is on its way.
+  await page.getByLabel("Ben’s voice").evaluate((voice: HTMLAudioElement) => (voice.loop = true));
+  await page.getByRole("button", { name: "Listen to Cleo’s story" }).click();
+  await expect.poll(() => stateOf("Cleo"), soon).toBe("playing");
+  expect(await stateOf("Ben")).toBe("stopped");
+});

@@ -64,7 +64,13 @@ export async function release(tools: Tools): Promise<void> {
   if (!built || built !== filesIn(await tools.livePage())) {
     throw new Error("It was sent, but the live site shows a different page. Look at it now.");
   }
-  say(`${commit.slice(0, 7)} is live: ${LIVE_SITE}`);
+  say(`${commit.slice(0, 7)} is live: ${LIVE_SITE}. Going through a sample there…`);
+  try {
+    run("npm", ["run", "check:live"]);
+  } catch {
+    throw new Error(`The new version is online, but a sample went wrong there. Look at it now: ${LIVE_SITE}`);
+  }
+  say("The samples work on the live site.");
 }
 
 if (import.meta.main) {
@@ -84,7 +90,7 @@ if (import.meta.main) {
       say: (text) => console.log(text),
     });
   } catch (error) {
-    console.error(`Stopped. ${error instanceof Error ? error.message : error}`);
+    console.error(`Stopped. ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 }

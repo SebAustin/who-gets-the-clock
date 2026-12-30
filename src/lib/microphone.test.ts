@@ -18,6 +18,7 @@ class FakeRecorder extends EventTarget {
   constructor(_stream: unknown, readonly options: MediaRecorderOptions) {
     super();
     this.mimeType = options.mimeType ?? "";
+    // oxlint-disable-next-line typescript/no-this-alias -- So that a test can speak into it.
     recorder = this;
   }
   start() {

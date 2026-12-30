@@ -25,7 +25,7 @@ export function TellStory({ secret, objectId, objectName, takeFocus, onKeeping }
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (takeFocus()) button.current?.focus();
-    // Only when it appears.
+    // oxlint-disable-next-line react/exhaustive-deps -- Only when it appears.
   }, []);
 
   function close() {
@@ -142,10 +142,11 @@ type InProgressProps = Readonly<{
 
 function InProgress({ recording, onStop, onCancel }: InProgressProps) {
   const { stage, seconds, words, areWordsLost } = recording;
+  const isOpening = stage === "opening";
   const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => button.current?.focus(), [stage === "opening"]);
+  useEffect(() => button.current?.focus(), [isOpening]);
 
-  if (stage === "opening") {
+  if (isOpening) {
     return (
       <>
         <p>Asking for the microphone…</p>

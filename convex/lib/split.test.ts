@@ -27,7 +27,7 @@ function family(objectIds: string[], rows: number[][]): SiblingPoints[] {
 /** Points that respect the limits: total 100, at most 50 each, on enough Objects. */
 function randomPoints(random: () => number, siblings: number, objects: number, step: number) {
   for (;;) {
-    const row = new Array<number>(objects).fill(0);
+    const row = Array.from({ length: objects }, () => 0);
     for (let left = TOTAL_POINTS; left > 0; left -= step) {
       row[Math.floor(random() * objects)]! += step;
     }

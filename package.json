@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:browser": "playwright test",
+    "lint": "oxlint",
+    "check:live": "node tools/checkLive.ts",
     "samples": "node tools/packSamples.mjs",
     "deploy": "static-hosting deploy",
     "release": "node tools/release.ts",
@@ -41,6 +43,8 @@
     "@vitest/coverage-v8": "^5.1.2",
     "convex-test": "^0.0.76",
     "jsdom": "^31.3.0",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

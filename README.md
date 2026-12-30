@@ -102,10 +102,12 @@ Then open <http://localhost:5173>.
 |---|---|
 | `npm test` | Runs all tests |
 | `npm run test:browser` | Goes through every screen in Chrome on two phone sizes and a laptop, with an accessibility check (WCAG 2.2 AA). Needs both servers running, or `SITE=` and an address |
+| `npm run lint` | Looks for mistakes, such as a forgotten `await` or a React hook used wrongly |
+| `npm run check:live` | Goes through the samples on our live app in Chrome, at phone size |
 | `npm run samples` | Packs the pictures and voices in `samples/` for the server |
 | `npm run build` | Checks types and builds the website |
 | `npm run deploy` | Puts the server and website online with your Convex account |
-| `npm run release` | Puts our own live app online, but only a commit on `main` that GitHub has checked. Then makes sure the new page is the one being shown |
+| `npm run release` | Puts our own live app online, but only a commit on `main` that GitHub has checked. Then makes sure the new page is the one being shown and that the samples work there |
 | `npm run key -- NAME` | Asks for a key without showing it, for the server on this computer. Add `live` for the live app |
 
 Live words need an AssemblyAI key: `npm run key -- ASSEMBLYAI_API_KEY`. Without one, stories can still be recorded and typed. Use an account without a payment card, because a token can be used more than once in the ten seconds it lasts.

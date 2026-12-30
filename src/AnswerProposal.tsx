@@ -36,6 +36,7 @@ function YourAnswer({ family, secret, proposalId }: Props) {
   // Someone changed their mind, so the question went away. It must not come back by itself.
   useEffect(() => {
     if (isLast || !isConfirming) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- The keyboard has to move along with it.
     setIsConfirming(false);
     if (document.activeElement === document.body) acceptButton.current?.focus();
   }, [isLast, isConfirming]);

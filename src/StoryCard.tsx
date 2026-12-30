@@ -19,7 +19,7 @@ export function StoryCard({ story, objectName, secret, takeFocus, onDeleting }: 
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (takeFocus()) heading.current?.focus();
-    // Only when it appears.
+    // oxlint-disable-next-line react/exhaustive-deps -- Only when it appears.
   }, []);
 
   return (

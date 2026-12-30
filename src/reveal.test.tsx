@@ -106,7 +106,9 @@ describe("the countdown", () => {
     await seal("Ben", DIFFERENT);
     await on.findByText("5");
     // The news from the server is late: time passes here, and nothing has been pushed yet.
-    await act(async () => void (await vi.advanceTimersByTimeAsync(9_000)));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(9_000);
+    });
     expect(on.queryByRole("heading", { name: /For Ana/ })).toBeNull();
     expect(on.getByText("1")).toBeTruthy();
   });

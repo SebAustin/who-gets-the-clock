@@ -23,7 +23,7 @@ async function tell(t: Backend, body: string, headers: Record<string, string> = 
 }
 
 function eventIn({ init }: (typeof sent)[number]) {
-  const [envelope, item, event] = String(init.body).trimEnd().split("\n").map((line) => JSON.parse(line));
+  const [envelope, item, event] = (init.body as string).trimEnd().split("\n").map((line) => JSON.parse(line));
   return { envelope, item, event };
 }
 

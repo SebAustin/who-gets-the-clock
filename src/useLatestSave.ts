@@ -37,7 +37,9 @@ export function useLatestSave<T>(send: (value: T) => Promise<unknown>) {
   }
 
   /** Resolves when nothing is on its way, whether or not it worked. */
-  const finished = async () => void (await running.current);
+  const finished = async () => {
+    await running.current;
+  };
   const state: SaveState = hasFailed ? "failed" : unsaved === null ? "saved" : "saving";
   return { unsaved, state, save, finished };
 }

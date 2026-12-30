@@ -5,7 +5,10 @@ const HEAD = "a".repeat(40);
 const page = (name: string) => `<script src="/assets/index-${name}.js"></script>`;
 
 /** A computer where everything is ready to go online, except for what a test changes. */
-function computer(changes: Partial<Record<string, string | string[]>> = {}, live = page("new")) {
+function computer(
+  changes: Partial<Record<string, string | string[]>> = {},
+  { live = page("new"), breaks = "" } = {},
+) {
   const answers: Record<string, string | string[] | undefined> = {
     "git branch --show-current": "main",
     "git status --porcelain": "",
@@ -27,7 +30,9 @@ function computer(changes: Partial<Record<string, string | string[]>> = {}, live
         return (Array.isArray(answer) ? answer.shift() : answer) ?? "";
       },
       run(program: string, args: string[]) {
-        ran.push([program, ...args].join(" "));
+        const command = [program, ...args].join(" ");
+        ran.push(command);
+        if (command === breaks) throw new Error(`Command failed: ${command}`);
       },
       builtPage: () => page("new"),
       livePage: async () => live,
@@ -96,7 +101,20 @@ describe("a release", () => {
   });
 
   test("says so when the live site still shows the old page", async () => {
-    const { tools } = computer({}, page("old"));
+    const { tools } = computer({}, { live: page("old") });
     await expect(release(tools)).rejects.toThrow(/old|different/i);
+  });
+
+  test("goes through a sample on the live site once it is online", async () => {
+    const { tools, ran } = computer();
+    await release(tools);
+    expect(ran.at(-1)).toBe("npm run check:live");
+    expect(ran.at(-2)).toBe("npx static-hosting deploy");
+  });
+
+  test("says that it is online, but broken, when that sample goes wrong", async () => {
+    const { tools, deployed } = computer({}, { breaks: "npm run check:live" });
+    await expect(release(tools)).rejects.toThrow(/is online, but/i);
+    expect(deployed()).toBe(true);
   });
 });

@@ -246,7 +246,7 @@ describe("a token for live words", () => {
     expect(url).toBe("https://token.eu.assemblyai.com/v1/token");
     expect(init.method).toBe("POST");
     expect(new Headers(init.headers).get("Authorization")).toBe("the-real-key");
-    expect(JSON.parse(String(init.body))).toEqual({
+    expect(JSON.parse(init.body as string)).toEqual({
       product: "streaming",
       expires_in_seconds: 10,
       max_session_duration_seconds: 130,
