@@ -1,5 +1,7 @@
 # Who Gets the Clock
 
+![The name on a luggage tag tied to a photo of a clock, beside three phones showing who each thing would be for](docs/images/cover.png)
+
 When a parent's home is emptied, the arguments are rarely about money. Who Gets the Clock lets each sibling say privately what matters to them, then opens the same proposal on every phone at the same moment. People choose, and code does the sharing out. No accounts, no money, no auction.
 
 **Live app:** <https://flexible-bulldog-205.convex.site>
@@ -19,6 +21,8 @@ Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.m
 
 The proposal is a suggestion to accept or talk about, not a legal decision.
 
+![Four screens: giving points, the countdown on a luggage tag, who each thing is for, and one person’s own check](docs/images/screens.png)
+
 ## How the sharing works
 
 The app looks for a split where nobody would swap: by their own points, no one prefers another person's share. If there are several, it takes the one with the highest product of what each share is worth to its owner, which favours splits where everyone does reasonably well.
@@ -26,6 +30,19 @@ The app looks for a split where nobody would swap: by their own points, no one p
 Sometimes no such split exists, because a clock cannot be cut in half. Then the app takes the highest product over all splits, says plainly that someone would swap, and names what to talk about without saying who it is.
 
 Both answers are exact, not estimates, which is why a family is limited to four people and twelve things. Tests compare them with trying every possible split. If several splits are equally good, a coin flip chooses, and the app says so. More in [the decision](docs/adr/0004-avoid-swaps-first.md).
+
+## What we measured
+
+| What | Result | How |
+|---|---|---|
+| The split is exact | The same answer as trying every possible split, on more than 2,000 made-up families | Automated tests and a longer search |
+| The slowest split we could find | About 60 ms of processor time, for four people and twelve things | Searched for the hardest cases |
+| The reveal reaches everyone together | Four connections heard within a few milliseconds of each other | Live server, measured from one computer |
+| First words while telling a story | About 1 to 2.5 seconds, and the final text word for word | Live app, one sample sentence in a computer voice |
+| Everyone wants the clock | Always ends with something to talk about, for every choice of points tried (over 500) | Automated test |
+| Accessibility | No WCAG 2.2 AA failure found on 15 screens, at phone and laptop size | axe in Chrome |
+
+The families are made up and the numbers are small. They show that the app does what it says, not that real families will find it fair. We have not tested it with a grieving family, with screen reader users, or widely on real phones.
 
 ## Privacy, and its limits
 
@@ -41,7 +58,11 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 
 ## Built with
 
-[Convex](https://convex.dev) is the whole backend: live queries, transactions, scheduled functions, file storage, HTTP actions, website hosting and rate limits. [AssemblyAI](https://www.assemblyai.com) turns spoken stories into words, live. [Sentry](https://sentry.io) tells us when something breaks on a phone we cannot see. The screens use React, Vite and TypeScript, with the typefaces Atkinson Hyperlegible, made for people with poor sight, and Kalam for what a family would write by hand. Both are under the SIL Open Font License.
+- **[Convex](https://convex.dev) is the whole backend.** Live queries keep every phone in step. Sealing the last points, working out the split and scheduling the reveal happen in one transaction, so there can never be two proposals. Scheduled functions open the reveal and end samples, a cron job removes unused families, file storage keeps photos and voices behind HTTP actions that check the link each time, and two components host the website and limit abuse.
+- **[AssemblyAI](https://www.assemblyai.com) turns spoken stories into words, live.** Our server swaps its key for a token that lasts ten seconds, and the phone streams its sound straight to AssemblyAI's European servers. If that fails, the recording goes on.
+- **[Sentry](https://sentry.io) can tell us when something breaks on a phone we cannot see.** Our server passes on reports that hold nothing a family typed. It sends nothing until a project address is set.
+
+No AI makes any decision. The only model here turns speech into words. The screens use React, Vite and TypeScript, with the typefaces Atkinson Hyperlegible, made for people with poor sight, and Kalam for what a family would write by hand. Both are under the SIL Open Font License.
 
 ## Run it yourself
 

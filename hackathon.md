@@ -8,17 +8,18 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://flexible-bulldog-205.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
-- **Partner stack:** convex, assemblyai
+- **Partner stack:** convex, assemblyai, sentry
 - **Convex features:** schema, indexes, realtime queries, queries, mutations, actions, HTTP actions, scheduled functions, cron jobs, file storage
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-30T08:45:34Z
+- **Last updated:** 2026-12-30T09:57:31Z
 
 ## Partner evidence
 
-- **Convex:** schema, queries, mutations, HTTP actions, scheduled reveal, file storage, website hosting and rate limits (`convex/schema.ts`, `convex/points.ts`, `convex/proposals.ts`, `convex/http.ts`, `convex/convex.config.ts`)
+- **Convex:** schema, live queries, mutations, HTTP actions, scheduled reveal, daily cron job, file storage, website hosting and rate limits (`convex/schema.ts`, `convex/points.ts`, `convex/proposals.ts`, `convex/http.ts`, `convex/crons.ts`, `convex/convex.config.ts`)
 - **AssemblyAI:** live speech to text for the stories behind objects. The server swaps its key for a short-lived token, and the phone streams sound straight to AssemblyAI's European servers (`convex/voice.ts`, `convex/lib/voice.ts`, `src/lib/liveWords.ts`, `public/voice-chunks.js`)
+- **Sentry:** our server passes on error reports built from a short list of harmless facts, through Sentry's envelope API. Wired in and tested against a local stand-in; it sends nothing until `SENTRY_DSN` is set, which is not done yet on the live app (`convex/lib/sentry.ts`, `convex/problems.ts`, `convex/lib/problems.ts`, `src/lib/reports.ts`)
 
 ## Log
 
@@ -46,5 +47,8 @@ Anyone in the family can save every photo, story and voice as one web page that 
 ### 2026-12-30 - abddebe
 The whole journey now looks like a kitchen table: photos and handwritten luggage tags on a striped linen runner. At the reveal the tags turn over, one after another, to show who each thing is for. A browser test walks through 15 screens at phone and laptop size, checks each against WCAG 2.2 AA with axe, and makes sure nothing sticks out when text is twice as large (`src/styles/`, `browser/looks.journey.ts`).
 
-### 2026-12-30 - working tree
+### 2026-12-30 - e472d68
 When something breaks on a phone we cannot see, we hear about it in Sentry, without learning anything about the family. Reports are not scrubbed but built from a short list of harmless facts, checked again on our server, which passes them on so that Sentry never sees anyone's network address. On a local stand-in for Sentry, a real error arrived with the right function and line and nothing the family had typed (`convex/lib/problems.ts`, `convex/lib/sentry.ts`, `src/lib/reports.ts`).
+
+### 2026-12-30 - working tree
+Prepared the Week 3 entry: a cover image and screens taken from the live app, and a README that says what was measured, how, and what was not (`README.md`, `docs/images/`).
