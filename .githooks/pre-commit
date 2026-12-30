@@ -1,2 +1,4 @@
 #!/bin/sh
+# Branches from before this check existed have nothing to run.
+[ -f tools/findSecrets.ts ] || exit 0
 exec node tools/findSecrets.ts

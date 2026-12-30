@@ -225,14 +225,13 @@ input[aria-disabled="true"] {
 .field .row,
 .link .row {
   width: 100%;
+}
+
+.field .row {
   flex-wrap: nowrap;
 }
 
-/* The buttons go below the link where there is no room beside it. */
-.link .row {
-  flex-wrap: wrap;
-}
-
+/* Small enough to share a line with the button, which goes below where there is no room. */
 .link input {
   flex-basis: 5rem;
 }
