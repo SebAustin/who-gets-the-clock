@@ -42,7 +42,7 @@ export const LIMITS = {
     capacity: 300 * MB,
     shards: 20,
   },
-  /** Apart, so that visitors trying samples never stop real Families' photos. About 0.3 MB each. */
+  /** Apart, so that visitors trying samples never stop real Families' photos. About 0.4 MB each. */
   sendSampleBytesPerAddress: {
     kind: "token bucket",
     rate: 30 * MB,

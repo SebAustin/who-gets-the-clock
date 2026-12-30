@@ -10,8 +10,8 @@ export function SampleBar({ family, secret }: { family: Family; secret: string }
   return (
     <section className="card sample" aria-label="Sample family">
       <p>
-        <strong>This is a sample.</strong> The people and things are made up, and it is deleted
-        after {SAMPLE_HOURS} hours.
+        <strong>This is a sample.</strong> The people, things and voices are made up, and it is
+        deleted after {SAMPLE_HOURS} hours.
       </p>
       <p>{hintFor(family, hasSeats)}</p>
       {hasSeats && (

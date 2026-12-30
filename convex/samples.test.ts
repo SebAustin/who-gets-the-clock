@@ -124,6 +124,16 @@ describe("starting a sample", () => {
     }
   });
 
+  test("lets visitors hear Ben and Cleo", async () => {
+    const t = newBackend();
+    const { Ana } = await startSample(t);
+    const stories = (await t.query(api.stories.list, { secret: Ana! }))!;
+    expect(stories.map(({ speaker, hasRecording }) => ({ speaker, hasRecording }))).toEqual([
+      { speaker: "Ben", hasRecording: true },
+      { speaker: "Cleo", hasRecording: true },
+    ]);
+  });
+
   test("lets browsers keep the made-up pictures, but never a real photo", async () => {
     const t = newBackend();
     const keepingOf = async (secret: string) => {

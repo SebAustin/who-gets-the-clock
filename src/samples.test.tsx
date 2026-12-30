@@ -80,7 +80,7 @@ describe("a sample Family", () => {
     await tap("Try the sample");
     expect(await screen.findByRole("heading", { name: "Hello, Ana" })).toBeTruthy();
     const label = await sample();
-    expect(label.getByText(/made up/)).toBeTruthy();
+    expect(label.getByText(/people, things and voices are made up/)).toBeTruthy();
     expect(label.getByText(/deleted after 24 hours/)).toBeTruthy();
     expect(label.getByText(/Ben and Cleo have already sealed/)).toBeTruthy();
     expect(await screen.findByText(/Dad wound this clock every Sunday/)).toBeTruthy();

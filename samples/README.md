@@ -2,7 +2,7 @@
 
 The pictures were drawn in code for this project, as SVG. No stock photos, no real family.
 
-To add a voice, record someone who agrees to it, reading a sample story from `convex/lib/samples.ts`, and save it here as `ben-clock.m4a` or `cleo-recipes.m4a`. Keep it under a minute.
+Ben's and Cleo's voices are synthetic: ElevenLabs preset voices, reading the sample stories in `convex/lib/samples.ts`. The app says that the voices are made up. To replace one, save a new recording as `ben-clock.m4a` or `cleo-recipes.m4a`. If it is a real person, ask them first. Keep it under a minute.
 
 After any change, pack the files for the server (needs a Mac with `rsvg-convert`):
 
