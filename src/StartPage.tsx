@@ -39,14 +39,7 @@ export function StartPage({ hasDeleted = false }: { hasDeleted?: boolean }) {
   );
 }
 
-/** How the sample ends when Ana wants the clock most. */
-const SHARED = [
-  { name: "Ana", picture: clock },
-  { name: "Ben", picture: piano },
-  { name: "Cleo", picture: recipes },
-] as const;
-
-/** The answer to the question above it: three things on the table, and their tags turning over. */
+/** The answer to the question above it: how the sample ends when Ana wants the clock most. */
 function Shared() {
   return (
     <div
@@ -54,14 +47,22 @@ function Shared() {
       role="img"
       aria-label="A clock with a tag for Ana, a piano with one for Ben, and a recipe book with one for Cleo."
     >
-      {SHARED.map(({ name, picture }) => (
-        <div key={name}>
-          <div className="photo">
-            <img src={picture} alt="" width="1000" height="750" />
-          </div>
-          <span className="luggage">For {name}</span>
-        </div>
-      ))}
+      <Print picture={clock} name="Ana" />
+      <div className="others">
+        <Print picture={piano} name="Ben" />
+        <Print picture={recipes} name="Cleo" />
+      </div>
+    </div>
+  );
+}
+
+function Print({ picture, name }: { picture: string; name: string }) {
+  return (
+    <div className="print">
+      <div className="photo">
+        <img src={picture} alt="" width="1000" height="750" />
+      </div>
+      <span className="luggage">For {name}</span>
     </div>
   );
 }

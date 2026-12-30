@@ -1,14 +1,30 @@
 # Who Gets the Clock
 
-![The name on a luggage tag tied to a photo of a clock, beside three phones showing who each thing would be for](docs/images/cover.png)
+[![Three phones count down together, then the tags turn over on all of them to show who each thing would be for](docs/images/reveal.gif)](https://youtu.be/0PQZGPnNxW4)
 
 When a parent's home has to be emptied, somebody wants the clock that Dad wound every Sunday, and often the loudest person gets it. Who Gets the Clock lets each sibling say privately what matters to them, then opens the same proposal on every phone at the same moment. Nobody needs an account, and no money is involved.
 
-**Live app:** <https://flexible-bulldog-205.convex.site>
-
-**Try it alone in a minute:** choose "Try the sample" on the start page. You become Ana, her brother and sister have already chosen, and you can switch seats to see that each person sees only their own points. A second sample shows what happens when everyone wants the clock.
+**[Open the app](https://flexible-bulldog-205.convex.site)** or **[watch the film](https://youtu.be/0PQZGPnNxW4)** (2 min 26 s, with captions).
 
 Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.md](hackathon.md).
+
+## Try it in two minutes
+
+You need no account and no second person. Start on a laptop, with your phone beside you if you can.
+
+1. Open [the app](https://flexible-bulldog-205.convex.site) and choose **Try the sample**. You are Ana. Her brother Ben and sister Cleo have already sealed their points.
+2. Scan the code with your phone. Now the phone is Ben.
+3. On the laptop, tap **Fill in Ana's points for me**, then **Seal my points** and **Yes, seal them**. Both screens count down and open the same proposal.
+4. Tap **Show my own check** on each. Ana and Ben see the same result, but each sees only what it is worth to them.
+5. Go back and choose **Try one where everyone wants the clock**. No split can please all three, so the app says so and names what to talk about.
+
+To hear the live words, tap **Tell a story** under anything on the table and speak.
+
+| Partner | What it does here | Where to look |
+|---|---|---|
+| [Convex](https://convex.dev) | The whole backend: live queries, the seal, split and timed reveal in one transaction, photos and voices, the website itself | [`points.ts`](convex/points.ts), [`proposals.ts`](convex/proposals.ts), [`http.ts`](convex/http.ts) |
+| [AssemblyAI](https://www.assemblyai.com) | Turns a spoken story into words while the person talks | [`voice.ts`](convex/voice.ts), [`liveWords.ts`](src/lib/liveWords.ts) |
+| [Sentry](https://sentry.io) | Error reports without anything a family typed. Built and tested, but not switched on in the live app yet | [`sentry.ts`](convex/lib/sentry.ts), [`problems.ts`](convex/lib/problems.ts) |
 
 ## How it works
 
