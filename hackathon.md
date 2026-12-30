@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-30T12:18:18Z
+- **Last updated:** 2026-12-30T12:38:16Z
 
 ## Partner evidence
 
@@ -67,4 +67,6 @@ The result can be seen at a glance: small prints side by side on a phone, one co
 
 ### 2026-12-30 - a87875d
 Ticking an answer no longer moves the two answer buttons. The cover and the row of screens were taken again to show the new layout, and the demo video was filmed again with shorter narration (`src/styles/screens.css`, `docs/images/`).
+
+### 2026-12-30 - 51c8666
 The second sample now says at the top that everyone wants the clock, so it doesn't look the same as the first (`convex/samples.ts`, `src/SampleBar.tsx`).
