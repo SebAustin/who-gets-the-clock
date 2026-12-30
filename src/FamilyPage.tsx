@@ -58,7 +58,8 @@ function Stage({ family, secret, isOwnPlace, onClaim, children: people }: StageP
   // Only someone who watched the countdown sees the tags turn over.
   const hasCountedDown = useRef(false);
   if (family.state === "revealing") hasCountedDown.current = true;
-  const warning = !isOwnPlace && (
+  // Anyone may look at a sample from any seat, such as with the code for a second phone.
+  const warning = !isOwnPlace && !family.isSample && (
     <SentLinkWarning isChoiceAhead={isChoiceAhead(family)} onClaim={onClaim} />
   );
   switch (family.state) {

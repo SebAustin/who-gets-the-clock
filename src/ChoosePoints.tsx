@@ -1,11 +1,14 @@
 import { useQuery } from "convex/react";
-import { useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { api } from "../convex/_generated/api";
 import { MAX_POINTS_ON_ONE, TOTAL_POINTS } from "../convex/lib/limits";
 import { problemSealing, sumOf } from "../convex/lib/points";
+import { ANA_IN_A_HURRY } from "../convex/lib/samples";
 import { countOf } from "./lib/words";
 import type { FamilyObject } from "./ObjectsOnTable";
 import { ObjectSummary } from "./ObjectSummary";
+import { isAnaChoosing } from "./SampleBar";
 import type { SaveState } from "./useLatestSave";
 import { type Sealing, useMyPoints } from "./useMyPoints";
 import type { Family } from "./useFamily";
@@ -22,6 +25,7 @@ export function ChoosePoints({ secret, family }: Props) {
   const objects = useQuery(api.objects.list, { secret });
   const { points, isSealed, saveState, change, sealing } = useMyPoints(secret);
   const heading = useRef<HTMLHeadingElement>(null);
+  const sealButton = useRef<HTMLButtonElement>(null);
 
   // `null` means the link has just been replaced; the page around this one says so.
   if (!objects || !points) return null;
@@ -31,6 +35,12 @@ export function ChoosePoints({ secret, family }: Props) {
 
   async function sealAndTell() {
     if (await sealing.seal()) heading.current?.focus();
+  }
+
+  /** Goes on to the one thing left to do, which is off the screen on a phone. */
+  function fillIn(shown: readonly FamilyObject[]) {
+    flushSync(() => change(Object.fromEntries(shown.map(({ id }, i) => [id, ANA_IN_A_HURRY[i] ?? 0]))));
+    sealButton.current?.focus();
   }
 
   return (
@@ -49,6 +59,19 @@ export function ChoosePoints({ secret, family }: Props) {
             </p>
           )}
           <HowItWorks siblingCount={siblingCount} />
+          {family.isSample && isAnaChoosing(family) && (
+            <div className="in-a-hurry">
+              <button
+                type="button"
+                className="outline"
+                aria-disabled={sealing.isPending}
+                onClick={() => fillIn(objects)}
+              >
+                Fill in Ana’s points for me
+              </button>
+              <p className="note">You can still change them before you seal.</p>
+            </div>
+          )}
           <PointsLeft
             left={left}
             isReady={reasonNotToSeal === null}
@@ -81,6 +104,7 @@ export function ChoosePoints({ secret, family }: Props) {
           key={objects.map(valueOf).join()}
           reasonNotTo={reasonNotToSeal}
           sealing={sealing}
+          button={sealButton}
           onSeal={sealAndTell}
         />
       )}
@@ -206,10 +230,11 @@ type SealProps = Readonly<{
   /** Why these Points cannot be Sealed yet. */
   reasonNotTo: string | null;
   sealing: Sealing;
+  button: RefObject<HTMLButtonElement | null>;
   onSeal: () => Promise<void>;
 }>;
 
-function SealPoints({ reasonNotTo, sealing, onSeal }: SealProps) {
+function SealPoints({ reasonNotTo, sealing, button, onSeal }: SealProps) {
   const [hasAsked, setHasAsked] = useState(false);
   const isConfirming = sealing.isPending || (hasAsked && reasonNotTo === null);
   const problem = (hasAsked && reasonNotTo) || sealing.problem;
@@ -217,6 +242,7 @@ function SealPoints({ reasonNotTo, sealing, onSeal }: SealProps) {
   return (
     <div className="confirm">
       <button
+        ref={button}
         type="button"
         aria-expanded={isConfirming}
         onClick={() => setHasAsked(reasonNotTo !== null || !hasAsked)}

@@ -9,24 +9,47 @@
   list-style: none;
 }
 
-/* The start page: the clock itself, with the name on its tag. */
-.hero {
-  position: relative;
-  margin-bottom: 1.25rem;
+/* The start page: a question, and three things from the table whose tags answer it. */
+.shared {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  margin: 1rem 0 1.25rem;
 }
 
-.hero .photo {
+.shared > :first-child {
+  grid-row: span 2;
   rotate: -1deg;
 }
 
-.hero .photo img {
+.shared > :nth-child(2) {
+  rotate: 1.2deg;
+}
+
+.shared > :nth-child(3) {
+  rotate: -0.8deg;
+}
+
+.shared .photo {
+  padding: 0.3125rem;
+}
+
+.shared .photo img {
   max-height: none;
 }
 
-.hero h1 {
-  margin: -2.25rem 0 0 0.75rem;
-  padding: 0.75rem 1.125rem 0.5rem 2.75rem;
-  font-size: 1.5625rem;
+.shared .luggage {
+  display: block;
+  margin: -0.875rem 0 0;
+  padding: 0.3125rem 0.5rem 0.1875rem 2.125rem;
+  font-size: 1rem;
+}
+
+.shared > :first-child .luggage {
+  margin: -1.5rem 0 0 0.625rem;
+  padding: 0.5rem 1.125rem 0.375rem 2.75rem;
+  font-size: 1.5rem;
 }
 
 .try {
@@ -39,19 +62,35 @@
   margin: 0;
 }
 
-/* On a laptop, what this is and how to try it lie beside the clock. */
+/* On a laptop, what this is and how to try it lie beside the photos. */
 @media (min-width: 52rem) {
   .opening {
     display: grid;
-    grid-template-columns: 24rem 1fr;
-    gap: 2.75rem;
-    align-items: center;
-    margin-bottom: 1.5rem;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 2.75rem;
+    margin-bottom: 2.5rem;
   }
 
-  .hero h1 {
-    margin-left: -0.75rem;
-    font-size: 2.125rem;
+  .opening h1 {
+    margin-bottom: 1rem;
+    font-size: 3rem;
+  }
+
+  .shared {
+    grid-area: 1 / 2 / span 2;
+    grid-template-columns: 1fr 1fr;
+    align-self: center;
+    margin: 0;
+  }
+
+  .shared > :first-child {
+    grid-area: auto / span 2;
+  }
+
+  .shared > :not(:first-child) .luggage {
+    margin-left: 0.5rem;
+    font-size: 1.1875rem;
   }
 
   .opening .lead {
@@ -267,6 +306,43 @@
 .seats a[aria-current] {
   color: #fff;
   background: var(--accent);
+}
+
+/* For a second phone, so only where there is a wider screen to scan it from. */
+.on-your-phone {
+  display: none;
+}
+
+@media (min-width: 52rem) {
+  .sample:has(.on-your-phone) {
+    grid-template-columns: 1fr 15rem;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 2.25rem;
+  }
+
+  .on-your-phone {
+    display: grid;
+    grid-area: 1 / 2 / span 3;
+    gap: 0.75rem;
+  }
+}
+
+.phone-code {
+  display: block;
+  width: 10rem;
+  height: 10rem;
+}
+
+.in-a-hurry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  margin: 1.25rem 0;
+}
+
+.in-a-hurry p {
+  margin: 0;
 }
 
 .worth {
@@ -547,6 +623,18 @@
 
   .countdown span {
     animation: write 400ms ease-out;
+  }
+
+  .shared .luggage {
+    animation: turn-over 900ms 500ms cubic-bezier(0.3, 0.1, 0.2, 1) backwards;
+  }
+
+  .shared > :nth-child(2) .luggage {
+    animation-delay: 850ms;
+  }
+
+  .shared > :nth-child(3) .luggage {
+    animation-delay: 1200ms;
   }
 
   .just-revealed .share {

@@ -128,7 +128,7 @@ describe("deleting the Family", () => {
     await act(async () => void window.dispatchEvent(new HashChangeEvent("hashchange")));
     expect(await screen.findByText(/Everything about your family has been deleted/)).toBeTruthy();
     expect(document.activeElement?.textContent).toMatch(/has been deleted/);
-    expect(screen.getByRole("heading", { name: "Who Gets the Clock" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Who gets the clock?" })).toBeTruthy();
     expect(await backend.query(api.families.view, { secret: secrets.Ben! })).toBeNull();
   });
 

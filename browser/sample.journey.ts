@@ -46,6 +46,25 @@ test("from first click to the Reveal, then through every seat", async ({ page })
   }
 });
 
+test("one tap fills in the points, and a second phone opens the proposal at the same moment", async ({
+  page,
+  browser,
+}) => {
+  await page.getByRole("button", { name: "Try the sample" }).click();
+  const ben = await page.getByRole("link", { name: "Ben", exact: true }).getAttribute("href");
+  // A phone that has never seen this sample, as when someone scans the code.
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto(new URL(ben!, page.url()).href);
+  await expect(phone.getByText("The proposal opens here as soon as Ana has sealed.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Fill in Ana’s points for me" }).click();
+  await expect(page.getByRole("slider", { name: "Points for Dad’s clock" })).toHaveValue("50");
+  await page.getByRole("button", { name: "Seal my points" }).click();
+  await page.getByRole("button", { name: "Yes, seal them" }).click();
+  await expect(phone.getByRole("region", { name: "For Ben (you)" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("region", { name: "For Ana (you)" })).toBeVisible();
+});
+
 test("where everyone wants the clock, there is something to talk about", async ({ page }) => {
   await page.getByRole("button", { name: "Try one where everyone wants the clock" }).click();
   await expect(page.getByRole("region", { name: "Sample family" })).toContainText("Here, everyone wants the clock.");

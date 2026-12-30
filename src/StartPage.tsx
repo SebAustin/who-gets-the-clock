@@ -3,6 +3,8 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api } from "../convex/_generated/api";
 import clock from "../samples/clock.svg?inline";
+import piano from "../samples/piano.svg?inline";
+import recipes from "../samples/recipes.svg?inline";
 import { MAX_SIBLINGS, MIN_SIBLINGS } from "../convex/lib/limits";
 import { messageFrom } from "./lib/errors";
 import { hashFor } from "./lib/links";
@@ -21,13 +23,9 @@ export function StartPage({ hasDeleted = false }: { hasDeleted?: boolean }) {
   return (
     <>
       <div className="opening">
-        <div className="hero">
-          <div className="photo">
-            <img src={clock} alt="" width="1000" height="750" />
-          </div>
-          <PageHeading isTag>Who Gets the Clock</PageHeading>
-        </div>
-        <div>
+        <PageHeading>Who gets the clock?</PageHeading>
+        <Shared />
+        <div className="offer">
           {hasDeleted && <Deleted />}
           <p className="lead">
             A private, fair way to share out the things in a family home, when a parent has died or
@@ -38,6 +36,33 @@ export function StartPage({ hasDeleted = false }: { hasDeleted?: boolean }) {
       </div>
       <StartForm />
     </>
+  );
+}
+
+/** How the sample ends when Ana wants the clock most. */
+const SHARED = [
+  { name: "Ana", picture: clock },
+  { name: "Ben", picture: piano },
+  { name: "Cleo", picture: recipes },
+] as const;
+
+/** The answer to the question above it: three things on the table, and their tags turning over. */
+function Shared() {
+  return (
+    <div
+      className="shared"
+      role="img"
+      aria-label="A clock with a tag for Ana, a piano with one for Ben, and a recipe book with one for Cleo."
+    >
+      {SHARED.map(({ name, picture }) => (
+        <div key={name}>
+          <div className="photo">
+            <img src={picture} alt="" width="1000" height="750" />
+          </div>
+          <span className="luggage">For {name}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 

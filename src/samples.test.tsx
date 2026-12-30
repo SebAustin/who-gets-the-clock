@@ -3,6 +3,7 @@ import { Blob as NodeBlob } from "node:buffer";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { api } from "../convex/_generated/api";
 import { App } from "./App";
 import { BackendContext, SharedBackend } from "./testing/phones";
 
@@ -97,6 +98,40 @@ describe("a sample Family", () => {
     expect(within(share).getByRole("heading", { name: "Dad’s clock" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Nobody would swap" })).toBeTruthy();
     expect((await sample()).getByText(/switch seats/i)).toBeTruthy();
+  });
+
+  test("fills in Ana's points in one tap, and leaves the sealing to the visitor", async () => {
+    openApp();
+    await tap("Try the sample");
+    await tap("Fill in Ana’s points for me");
+    const given = (name: string) =>
+      screen.getByRole<HTMLInputElement>("slider", { name: `Points for ${name}` }).value;
+    expect(["Dad’s clock", "The piano", "Mum’s ring", "The garden bench"].map(given)).toEqual([
+      "50", "30", "20", "0",
+    ]);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Seal my points" }));
+    await tap("Seal my points");
+    await tap("Yes, seal them");
+    await screen.findByText(/The proposal opens in a few seconds/);
+  });
+
+  test("offers a code that opens Ben on another phone, until Ana has sealed", async () => {
+    openApp();
+    await tap("Try the sample");
+    const code = (await sample()).getByRole("img", { name: "Code that opens Ben’s place" });
+    expect(code.querySelector("path")?.getAttribute("d")).toMatch(/^M\d/);
+    await sealAsAna();
+    expect((await sample()).queryByRole("img")).toBeNull();
+  });
+
+  test("opens on another phone without asking who sent the link, and waits for Ana", async () => {
+    const seats = await backend.mutation(api.samples.start, { kind: "different" });
+    const ben = (seats as { secret: string }[])[1]!.secret;
+    window.location.hash = `#/family/${ben}`;
+    openApp();
+    expect((await sample()).getByText(/The proposal opens here as soon as Ana has sealed/)).toBeTruthy();
+    expect((await sample()).queryByRole("img")).toBeNull();
+    expect(screen.queryByText(/Did someone send you this link/)).toBeNull();
   });
 
   test("lets a visitor switch seats, and shows each only their own Points", async () => {

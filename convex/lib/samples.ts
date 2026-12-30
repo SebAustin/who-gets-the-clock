@@ -78,6 +78,9 @@ const STORIES: readonly Story[] = [
   },
 ];
 
+/** What a visitor in a hurry can give as Ana, in the order of the Objects. */
+export const ANA_IN_A_HURRY: readonly number[] = [50, 30, 20, 0, 0];
+
 /**
  * In `contested`, Ben and Cleo both give the clock 50, the most allowed, and everything else at
  * least a little. Whoever of them is without it could be content only with all the rest, which

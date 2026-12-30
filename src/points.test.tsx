@@ -176,6 +176,13 @@ describe("spreading Points", () => {
     expect((await slider(again, "Clock")).value).toBe("40");
   });
 
+  test("never offers to fill in the Points of a real family", async () => {
+    await openChoosing();
+    const on = phone(ana);
+    await slider(on, "Clock");
+    expect(on.queryByRole("button", { name: /Fill in/ })).toBeNull();
+  });
+
   test("never lets anyone spend Points they don't have, or over 50 on one thing", async () => {
     await openChoosing();
     const user = userEvent.setup();
