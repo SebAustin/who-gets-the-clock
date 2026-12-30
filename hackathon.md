@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-30T13:39:17Z
+- **Last updated:** 2026-12-30T15:25:04Z
 
 ## Partner evidence
 
@@ -73,3 +73,6 @@ The second sample now says at the top that everyone wants the clock, so it doesn
 
 ### 2026-12-30 - 2f6c13e
 The first screen now asks "Who gets the clock?", and three luggage tags turn over to answer it. In a sample, one tap fills in Ana's points, and a code opens Ben on a second phone, so one visitor can watch the reveal reach two screens together. A new browser test does the same with two separate browsers. The README opens with the reveal in motion and has a two-minute tour (`src/StartPage.tsx`, `src/SampleBar.tsx`, `src/PhoneCode.tsx`, `browser/sample.journey.ts`, `README.md`).
+
+### 2026-12-30 - 9cc498e
+GitHub now checks every screen on every push, for accessibility and for anything that sticks out, at three sizes. The new size, a phone 320 pixels wide, found six screens that ran off the side when text was twice as large, and they are fixed. One command puts the app online, and only a commit that GitHub has passed. Another asks for a key without showing it, and a check before each commit stops keys from going in (`.github/workflows/check.yml`, `playwright.config.ts`, `src/styles/`, `tools/release.ts`, `tools/setKey.ts`, `tools/findSecrets.ts`).
