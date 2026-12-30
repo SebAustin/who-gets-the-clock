@@ -15,6 +15,8 @@ export default defineConfig({
   },
   projects: [
     { name: "phone", use: devices["Pixel 7"] },
+    // The narrowest phones, and what a zoomed-in page comes down to.
+    { name: "small-phone", use: { ...devices["Pixel 7"], viewport: { width: 320, height: 640 } } },
     { name: "laptop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
   ],
 });

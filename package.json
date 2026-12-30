@@ -12,7 +12,10 @@
     "test:coverage": "vitest run --coverage",
     "test:browser": "playwright test",
     "samples": "node tools/packSamples.mjs",
-    "deploy": "static-hosting deploy"
+    "deploy": "static-hosting deploy",
+    "release": "node tools/release.ts",
+    "key": "node tools/setKey.ts",
+    "prepare": "cp .githooks/pre-commit \"$(git rev-parse --git-path hooks)/\" || true"
   },
   "dependencies": {
     "@convex-dev/rate-limiter": "^0.5.0",

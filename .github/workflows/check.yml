@@ -25,8 +25,9 @@ jobs:
           VITE_CONVEX_URL: https://example.convex.cloud
       - run: npm run test:coverage
 
-  # What a judge does, in a real browser: both samples, from the first click to the reveal. Uses a
-  # Convex server made for this run on this machine, never the live app. No keys needed.
+  # Every screen in a real browser: what a judge does from the first click to the reveal, then
+  # accessibility and nothing sticking out, at three sizes. Uses a Convex server made for this run
+  # on this machine, never the live app. No keys needed.
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -42,7 +43,7 @@ jobs:
           npx convex dev --start "npm run dev" > servers.log 2>&1 &
           timeout 180 sh -c 'until curl -sf http://localhost:5173 > /dev/null; do sleep 1; done'
       # Chrome is already on GitHub's machines.
-      - run: npx playwright test sample
+      - run: npx playwright test
       - name: What the servers said
         if: failure()
         run: cat servers.log
