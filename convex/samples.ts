@@ -26,6 +26,7 @@ export const start = mutation({
     const familyId = await ctx.db.insert("families", {
       state: "choosing",
       isSample: true,
+      ...(kind === "contested" ? { isContested: true as const } : {}),
       activeAt: now,
     });
 

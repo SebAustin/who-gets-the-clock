@@ -82,6 +82,15 @@ describe("starting a sample", () => {
     expect(stories.every(({ isYours }) => !isYours)).toBe(true);
   });
 
+  test("says which one is contested, and never says so of a real Family", async () => {
+    const t = newBackend();
+    const contested = async (secret: string) => (await openFamily(t, secret)).isContested;
+    expect(await contested((await startSample(t, "contested")).Ana!)).toBe(true);
+    expect(await contested((await startSample(t, "different")).Ana!)).toBe(false);
+    const { Ana } = await startFamily(t, ["Ana", "Ben"]);
+    expect(await contested(Ana!)).toBe(false);
+  });
+
   test("opens every seat, each with only its own Points", async () => {
     const t = newBackend();
     const seats = await startSample(t);

@@ -83,6 +83,7 @@ describe("a sample Family", () => {
     expect(label.getByText(/people, things and voices are made up/)).toBeTruthy();
     expect(label.getByText(/deleted after 24 hours/)).toBeTruthy();
     expect(label.getByText(/Ben and Cleo have sealed already/)).toBeTruthy();
+    expect(label.queryByText(/everyone wants the clock/)).toBeNull();
     expect(await screen.findByText(/Dad wound this clock every Sunday/)).toBeTruthy();
     expect(await screen.findByRole("slider", { name: "Points for Dad’s clock" })).toBeTruthy();
     expect(screen.queryByText(/Did someone send you this link/)).toBeNull();
@@ -116,7 +117,9 @@ describe("a sample Family", () => {
   test("where everyone wants the clock ends with something to talk about", async () => {
     openApp();
     await tap("Try one where everyone wants the clock");
+    expect((await sample()).getByText(/Here, everyone wants the clock\./)).toBeTruthy();
     await sealAsAna();
+    expect((await sample()).queryByText(/everyone wants the clock/)).toBeNull();
     const talk = await screen.findByRole("region", { name: "Something to talk about" });
     expect(talk.textContent).toMatch(/Dad’s clock/);
   });

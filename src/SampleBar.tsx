@@ -33,7 +33,7 @@ export function SampleBar({ family, secret }: { family: Family; secret: string }
 }
 
 /** Only mentions other seats if this phone can open them. */
-function hintFor({ state, siblings, hasReopened }: Family, hasSeats: boolean): string {
+function hintFor({ state, siblings, hasReopened, isContested }: Family, hasSeats: boolean): string {
   const you = siblings.find(({ isYou }) => isYou);
   if (state === "choosing" && hasReopened) {
     return `Everyone has to seal again.${hasSeats ? " Switch seats to do it for all three." : ""}`;
@@ -43,7 +43,8 @@ function hintFor({ state, siblings, hasReopened }: Family, hasSeats: boolean): s
     return `You are looking as ${you.name}, whose points are sealed.${next}`;
   }
   if (state === "choosing") {
-    return "You are Ana. Ben and Cleo have sealed already. Once you have sealed your 100 points too, the proposal opens.";
+    const warning = isContested ? "Here, everyone wants the clock. " : "";
+    return `${warning}You are Ana. Ben and Cleo have sealed already. Once you have sealed your 100 points too, the proposal opens.`;
   }
   if (state === "revealing") return "In a real family, every phone is counting down right now.";
   if (state === "proposed" && !hasSeats) {

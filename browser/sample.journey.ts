@@ -48,6 +48,7 @@ test("from first click to the Reveal, then through every seat", async ({ page })
 
 test("where everyone wants the clock, there is something to talk about", async ({ page }) => {
   await page.getByRole("button", { name: "Try one where everyone wants the clock" }).click();
+  await expect(page.getByRole("region", { name: "Sample family" })).toContainText("Here, everyone wants the clock.");
   await sealAsAna(page);
   const talk = page.getByRole("region", { name: "Something to talk about" });
   await expect(talk).toContainText("Dad’s clock", { timeout: 15_000 });

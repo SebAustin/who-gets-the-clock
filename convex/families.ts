@@ -73,6 +73,8 @@ export const view = query({
       kind: v.literal("family"),
       state: familyState,
       isSample: v.boolean(),
+      /** Only ever true of a sample: a real Family is never told what others want. */
+      isContested: v.boolean(),
       hasReopened: v.boolean(),
       /** Whether everyone had accepted, now or before a link was replaced. */
       wasSettled: v.boolean(),
@@ -94,6 +96,7 @@ export const view = query({
       kind: "family" as const,
       state: family.state,
       isSample: family.isSample === true,
+      isContested: family.isSample === true && family.isContested === true,
       hasReopened: family.reopenedAt !== undefined,
       wasSettled: family.settledAt !== undefined,
       siblings: siblings.map((sibling) => ({

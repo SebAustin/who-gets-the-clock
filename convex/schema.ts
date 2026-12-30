@@ -18,6 +18,8 @@ export default defineSchema({
     state: familyState,
     /** Made up for a visitor to try, and deleted after a day. */
     isSample: v.optional(v.literal(true)),
+    /** The sample in which everyone wants the same thing most. */
+    isContested: v.optional(v.literal(true)),
     /** Set for good by the one Reopening. */
     reopenedAt: v.optional(v.number()),
     /** Set for good when everyone has accepted, even if a replaced link opens it again. */
