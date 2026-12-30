@@ -33,6 +33,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 - **The starter cannot use your link.** An invite works once and turns into a personal link the starter never sees.
 - **Photos need a working link.** They are checked on every request, and location details are removed on your phone first.
 - **Voices go to AssemblyAI** while someone speaks, to be turned into words. The app asks first. It uses AssemblyAI's European servers, where AssemblyAI says audio is not used for training. The recording and words are kept in our own storage, and only the person who told a story can delete it.
+- **Error reports say what broke, never what it said.** Errors can repeat what people typed, so nothing is scrubbed: a report is built from a short list of harmless facts, on the phone and checked again on our server. Our server passes it to [Sentry](https://sentry.io), which never sees anyone's network address.
 - **You still have to trust the server.** Whoever runs it could read its database, points included.
 - **There are no accounts.** Anyone who has your personal link can act as you. A starter could also accept someone else's invite and pass on the link; the app warns people about this but cannot prevent it.
 - **Network addresses are stored as hashes** to limit how many families one place can start and how many photos it can send or load. A hash of an address can be guessed by whoever runs the server.
@@ -40,7 +41,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 
 ## Built with
 
-[Convex](https://convex.dev) is the whole backend: live queries, transactions, scheduled functions, file storage, HTTP actions, website hosting and rate limits. [AssemblyAI](https://www.assemblyai.com) turns spoken stories into words, live. The screens use React, Vite and TypeScript, with the typefaces Atkinson Hyperlegible, made for people with poor sight, and Kalam for what a family would write by hand. Both are under the SIL Open Font License.
+[Convex](https://convex.dev) is the whole backend: live queries, transactions, scheduled functions, file storage, HTTP actions, website hosting and rate limits. [AssemblyAI](https://www.assemblyai.com) turns spoken stories into words, live. [Sentry](https://sentry.io) tells us when something breaks on a phone we cannot see. The screens use React, Vite and TypeScript, with the typefaces Atkinson Hyperlegible, made for people with poor sight, and Kalam for what a family would write by hand. Both are under the SIL Open Font License.
 
 ## Run it yourself
 
@@ -69,9 +70,11 @@ Then open <http://localhost:5173>.
 
 Live words need an AssemblyAI key: `npx convex env set ASSEMBLYAI_API_KEY`. Without one, stories can still be recorded and typed. Use an account without a payment card, because a token can be used more than once in the ten seconds it lasts.
 
+Error reports need a Sentry project: `npx convex env set SENTRY_DSN`. Without one, nothing is sent.
+
 ## Where things are
 
-- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal, `answers.ts` keeps what everyone said to it, `samples.ts` makes the sample families, `cleanup.ts` deletes what nobody uses any more.
+- `convex/`: the server. `lib/split.ts` does the sharing out, `points.ts` keeps points private, `proposals.ts` runs the reveal, `answers.ts` keeps what everyone said to it, `samples.ts` makes the sample families, `cleanup.ts` deletes what nobody uses any more, `lib/problems.ts` lists all that an error report may say.
 - `src/`: the screens.
 - `docs/adr/`: why the important decisions were made.
 - `GLOSSARY.md`: the words we use.

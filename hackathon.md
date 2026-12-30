@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-29T19:13:05Z
+- **Last updated:** 2026-12-30T08:45:34Z
 
 ## Partner evidence
 
@@ -43,5 +43,8 @@ One click on the start page opens a sample family of the visitor's own. They are
 ### 2026-12-29 - 81ef4d3
 Anyone in the family can save every photo, story and voice as one web page that opens offline, without the app and without anybody's points. The person who started can delete the family for everyone at once, and a daily job removes families about 30 days after they were last used. Tests ask the schema for its tables, so a table added later can't be forgotten by deletion (`src/lib/memories.ts`, `src/KeepOrDelete.tsx`, `convex/cleanup.ts`, `convex/crons.ts`, `convex/lib/removeFamily.ts`).
 
-### 2026-12-29 - working tree
+### 2026-12-30 - abddebe
 The whole journey now looks like a kitchen table: photos and handwritten luggage tags on a striped linen runner. At the reveal the tags turn over, one after another, to show who each thing is for. A browser test walks through 15 screens at phone and laptop size, checks each against WCAG 2.2 AA with axe, and makes sure nothing sticks out when text is twice as large (`src/styles/`, `browser/looks.journey.ts`).
+
+### 2026-12-30 - working tree
+When something breaks on a phone we cannot see, we hear about it in Sentry, without learning anything about the family. Reports are not scrubbed but built from a short list of harmless facts, checked again on our server, which passes them on so that Sentry never sees anyone's network address. On a local stand-in for Sentry, a real error arrived with the right function and line and nothing the family had typed (`convex/lib/problems.ts`, `convex/lib/sentry.ts`, `src/lib/reports.ts`).

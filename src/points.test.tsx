@@ -382,3 +382,18 @@ describe("sealing Points", () => {
     expect(on.getByText(/Ben’s points will be erased/)).toBeTruthy();
   });
 });
+
+test("a save that fails is reported, because the page only says that it isn't saved yet", async () => {
+  await openChoosing();
+  const on = phone(ben);
+  await slider(on, "Clock");
+  const beacon = vi.fn((_url: string, _body: string) => true);
+  Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
+  // Without a stack, because this test's own file would count as someone else's code.
+  const error = Object.assign(new Error("[CONVEX M(points:save)] Server Error"), { stack: "" });
+  vi.spyOn(backend, "mutation").mockRejectedValue(error);
+  await give(on, "Clock", 50);
+  expect(await on.findByText(/isn’t saved yet/)).toBeTruthy();
+  const told = JSON.parse(beacon.mock.calls[0]![1]);
+  expect(told).toMatchObject({ message: "Server Error", server: "points:save" });
+});

@@ -57,6 +57,11 @@ export const LIMITS = {
     capacity: 300 * MB,
     shards: 20,
   },
+  /** Sentry's free plan takes a few thousand reports a month, for everyone together. */
+  problemPerAddress: { kind: "token bucket", rate: 20, period: DAY, capacity: 20 },
+  problem: { kind: "token bucket", rate: 100, period: DAY, capacity: 200 },
+  /** What our own server reports. A service that is down says the same thing every time. */
+  ownProblem: { kind: "token bucket", rate: 5, period: DAY, capacity: 5 },
   /**
    * Live words cost $0.30 an hour: under $3 a day when each token is used once, as the app does.
    * A token can be used more than once in its few seconds, so an abuser could spend more. Only an
@@ -66,7 +71,7 @@ export const LIMITS = {
   voice: { kind: "token bucket", rate: 200, period: DAY, capacity: 200 },
 } as const;
 
-type Shared = "start" | "sample" | "voice" | "saveBytes" | "sendBytes" | "sendSampleBytes";
+type Shared = "start" | "problem" | "sample" | "voice" | "saveBytes" | "sendBytes" | "sendSampleBytes";
 export type LimitName = keyof typeof LIMITS;
 
 export const rateLimiter = new RateLimiter(components.rateLimiter, LIMITS);
@@ -96,6 +101,15 @@ export async function waitToSendFile(ctx: MutationCtx, bytes: number): Promise<n
 
 export async function waitToSendSampleFile(ctx: MutationCtx, bytes: number): Promise<number> {
   return await waitFor(ctx, "sendSampleBytes", bytes);
+}
+
+/** Zero means that a report may go to Sentry now, and counts it. */
+export async function waitToReport(ctx: MutationCtx): Promise<number> {
+  return await waitFor(ctx, "problem");
+}
+
+export async function mayReportOwn(ctx: MutationCtx): Promise<boolean> {
+  return (await rateLimiter.limit(ctx, "ownProblem")).ok;
 }
 
 /** How long to wait before another voice can be turned into words. Zero counts one. */

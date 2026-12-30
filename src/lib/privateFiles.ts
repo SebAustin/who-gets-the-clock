@@ -1,12 +1,16 @@
 export type PrivateFile = Readonly<{ kind: "photo"; object: string } | { kind: "recording"; story: string }>;
 
 /**
- * Where to ask for a file. Online, one server gives out both the website and the files, so we
- * ask where the page came from. During development they are apart, and the setting says where.
+ * Online, one server gives out both the website and the files, so we ask where the page came
+ * from. During development they are apart, and the setting says where.
  */
+export function serverAddress(): string {
+  return import.meta.env.DEV ? import.meta.env.VITE_CONVEX_SITE_URL : location.origin;
+}
+
 export function addressOf(
   file: PrivateFile,
-  server: string = import.meta.env.DEV ? import.meta.env.VITE_CONVEX_SITE_URL : location.origin,
+  server: string = serverAddress(),
 ): string {
   const url = new URL(`/api/${file.kind}`, server);
   if (file.kind === "photo") url.searchParams.set("object", file.object);

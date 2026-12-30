@@ -7,6 +7,7 @@ import { SAMPLE_HOURS } from "../convex/lib/samples";
 import { messageFrom } from "./lib/errors";
 import { DELETED_ROUTE } from "./lib/links";
 import { gatherMemories, type Loaded, MEMORIES_FILE, memoriesPage, saveMemories } from "./lib/memories";
+import { reportProblem } from "./lib/reports";
 import type { Family } from "./useFamily";
 
 type Props = Readonly<{ family: Family; secret: string }>;
@@ -47,7 +48,8 @@ function Download({ secret }: { secret: string }) {
       saveMemories(memoriesPage(memories, new Date()));
       loaded.current = new Map();
       setState("saved");
-    } catch {
+    } catch (error) {
+      reportProblem(error);
       setState("failed");
     }
   }

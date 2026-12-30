@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { messageFrom } from "./lib/errors";
 import { fetchPrivateFile } from "./lib/privateFiles";
+import { reportProblem } from "./lib/reports";
 import type { Story } from "./Stories";
 
 type Props = Readonly<{
@@ -62,7 +63,8 @@ function Voice({ story, secret }: { story: Story; secret: string }) {
     try {
       const voice = await fetchPrivateFile({ kind: "recording", story: story.id }, secret);
       setUrl(URL.createObjectURL(voice));
-    } catch {
+    } catch (error) {
+      reportProblem(error);
       setState("failed");
     }
   }

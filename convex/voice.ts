@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { action, internalMutation } from "./_generated/server";
+import { action, type ActionCtx, internalMutation } from "./_generated/server";
 import { requireCaller } from "./lib/access";
 import { waitToHearVoice } from "./lib/rateLimits";
 import { refuse } from "./lib/refuse";
@@ -15,7 +15,7 @@ export const newToken = action({
   returns: v.object({ token: v.string() }),
   handler: async (ctx, { secret }): Promise<{ token: string }> => {
     const isAllowed = await ctx.runMutation(internal.voice.claimSession, { secret });
-    const token = isAllowed ? await askForToken() : null;
+    const token = isAllowed ? await askForToken(ctx) : null;
     if (token === null) {
       refuse("words_unavailable", "Words can’t appear right now. You can still record, and type them.");
     }
@@ -36,7 +36,7 @@ export const claimSession = internalMutation({
 declare const process: { env: Readonly<Record<string, string | undefined>> };
 
 /** `null` for any failure. The log says which kind, never the key or the answer itself. */
-async function askForToken(): Promise<string | null> {
+async function askForToken(ctx: ActionCtx): Promise<string | null> {
   const key = process.env.ASSEMBLYAI_API_KEY;
   if (!key) {
     console.error("ASSEMBLYAI_API_KEY is not set, so no words will appear");
@@ -57,15 +57,20 @@ async function askForToken(): Promise<string | null> {
       }),
     });
     if (!response.ok) {
-      console.error(`AssemblyAI refused to make a token, with status ${response.status}`);
-      return null;
+      return await failed(ctx, `AssemblyAI refused a token: ${response.status}`);
     }
     const answer: unknown = await response.json();
-    return tokenIn(answer);
+    return tokenIn(answer) ?? (await failed(ctx, "AssemblyAI gave no token"));
   } catch {
-    console.error("AssemblyAI could not be reached for a token");
-    return null;
+    return await failed(ctx, "AssemblyAI could not be reached");
   }
+}
+
+/** We hear about it, because on a phone it only looks like missing words. */
+async function failed(ctx: ActionCtx, message: string): Promise<null> {
+  console.error(message);
+  await ctx.scheduler.runAfter(0, internal.problems.tellOwn, { message });
+  return null;
 }
 
 function tokenIn(answer: unknown): string | null {

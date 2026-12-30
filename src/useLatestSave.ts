@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { reportProblem } from "./lib/reports";
 
 export type SaveState = "saved" | "saving" | "failed";
 
@@ -27,7 +28,8 @@ export function useLatestSave<T>(send: (value: T) => Promise<unknown>) {
         await send(next);
       }
       setUnsaved(null);
-    } catch {
+    } catch (error) {
+      reportProblem(error);
       setHasFailed(true);
     } finally {
       running.current = null;

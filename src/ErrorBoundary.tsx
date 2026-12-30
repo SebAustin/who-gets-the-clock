@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from "react";
 import { PageHeading } from "./PageHeading";
 
-/** Shows a way back instead of a blank page. Ticket 12 adds private error reports. */
+/** Shows a way back instead of a blank page. `main.tsx` has React report the error as well. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { hasFailed: boolean }> {
   override state = { hasFailed: false };
 

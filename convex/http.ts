@@ -2,6 +2,7 @@ import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import { type ActionCtx, httpAction } from "./_generated/server";
 import type { FileClaim } from "./lib/files";
+import { receive as receiveProblem } from "./problems";
 
 /**
  * The app may be served from another address. Any site may ask, because the answer depends
@@ -64,5 +65,7 @@ http.route({
   ),
 });
 http.route({ path: "/recording", method: "OPTIONS", handler: allowOtherSites });
+
+http.route({ path: "/problem", method: "POST", handler: receiveProblem });
 
 export default http;

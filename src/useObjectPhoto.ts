@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchPrivateFile } from "./lib/privateFiles";
+import { reportProblem } from "./lib/reports";
 import type { FamilyObject } from "./ObjectsOnTable";
 
 type Loaded = Readonly<{ url?: string; hasFailed: boolean }>;
@@ -25,8 +26,10 @@ export function useObjectPhoto({ id, photoVersion }: FamilyObject, secret: strin
         url = URL.createObjectURL(photo);
         setLoaded({ url, hasFailed: false });
       },
-      () => {
-        if (!request.signal.aborted) setLoaded({ hasFailed: true });
+      (error: unknown) => {
+        if (request.signal.aborted) return;
+        reportProblem(error);
+        setLoaded({ hasFailed: true });
       },
     );
     return () => {

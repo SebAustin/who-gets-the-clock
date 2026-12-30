@@ -18,6 +18,8 @@ function addSecurityPolicy(): Plugin {
 
 export default defineConfig({
   plugins: [react(), addSecurityPolicy()],
+  // Lets Sentry show our real code. It is public on GitHub anyway.
+  build: { sourcemap: true },
   test: {
     include: ["{convex,tools}/**/*.test.ts", "src/**/*.test.{ts,tsx}"],
     // Generous, because a busy computer can be ten times slower.
