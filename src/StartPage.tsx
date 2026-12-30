@@ -20,21 +20,23 @@ const FIRST_PEOPLE: readonly Person[] = [0, 1, 2].map((id) => ({ id, name: "" })
 export function StartPage({ hasDeleted = false }: { hasDeleted?: boolean }) {
   return (
     <>
-      <div className="hero">
-        <div className="photo">
-          <img src={clock} alt="" width="1000" height="750" />
+      <div className="opening">
+        <div className="hero">
+          <div className="photo">
+            <img src={clock} alt="" width="1000" height="750" />
+          </div>
+          <PageHeading isTag>Who Gets the Clock</PageHeading>
         </div>
-        <PageHeading isTag>Who Gets the Clock</PageHeading>
+        <div>
+          {hasDeleted && <Deleted />}
+          <p className="lead">
+            A private, fair way to share out the things in a family home, when a parent has died or
+            moved out.
+          </p>
+          <TrySample />
+        </div>
       </div>
-      {hasDeleted && <Deleted />}
-      <p className="lead">
-        A private, fair way to share out the things in a family home, when a parent has died or
-        moved out.
-      </p>
-      <div className="checks">
-        <TrySample />
-        <StartForm />
-      </div>
+      <StartForm />
     </>
   );
 }
@@ -77,7 +79,7 @@ function StartForm() {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
+    <form className="card start-form" onSubmit={submit}>
       <h2>Who is sharing?</h2>
       <p>Two to four people. Each gets their own private link. No accounts.</p>
       {people.map(({ id, name }, i) => (

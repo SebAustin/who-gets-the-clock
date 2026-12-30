@@ -12,6 +12,8 @@ import type { Family } from "./useFamily";
 import { useSettled } from "./useSettled";
 
 const ANNOUNCE_AFTER_MS = 800;
+/** What one tap of a button gives or takes. The slider is there for anything in between. */
+const STEP = 5;
 
 type Props = Readonly<{ secret: string; family: Family }>;
 
@@ -24,6 +26,7 @@ export function ChoosePoints({ secret, family }: Props) {
   // `null` means the link has just been replaced; the page around this one says so.
   if (!objects || !points) return null;
   const left = TOTAL_POINTS - sumOf(points);
+  const reasonNotToSeal = problemSealing(points, siblingCount)?.message ?? null;
   const valueOf = (object: FamilyObject) => points[object.id] ?? 0;
 
   async function sealAndTell() {
@@ -46,7 +49,12 @@ export function ChoosePoints({ secret, family }: Props) {
             </p>
           )}
           <HowItWorks siblingCount={siblingCount} />
-          <PointsLeft left={left} saveState={saveState} onRetry={() => change(points)} />
+          <PointsLeft
+            left={left}
+            isReady={reasonNotToSeal === null}
+            saveState={saveState}
+            onRetry={() => change(points)}
+          />
         </>
       )}
       <ul className="objects">
@@ -71,7 +79,7 @@ export function ChoosePoints({ secret, family }: Props) {
         // The key takes the question back when the Points it was about have changed.
         <SealPoints
           key={objects.map(valueOf).join()}
-          reasonNotTo={problemSealing(points, siblingCount)?.message ?? null}
+          reasonNotTo={reasonNotToSeal}
           sealing={sealing}
           onSeal={sealAndTell}
         />
@@ -96,10 +104,16 @@ function HowItWorks({ siblingCount }: { siblingCount: number }) {
   );
 }
 
-type LeftProps = Readonly<{ left: number; saveState: SaveState; onRetry: () => void }>;
+type LeftProps = Readonly<{
+  left: number;
+  /** Whether these Points could be Sealed now. */
+  isReady: boolean;
+  saveState: SaveState;
+  onRetry: () => void;
+}>;
 
 /** Always in sight. Read aloud only after a pause, because the slider already speaks. */
-function PointsLeft({ left, saveState, onRetry }: LeftProps) {
+function PointsLeft({ left, isReady, saveState, onRetry }: LeftProps) {
   const count = useRef<HTMLParagraphElement>(null);
   const settledLeft = useSettled(left, ANNOUNCE_AFTER_MS);
 
@@ -126,7 +140,9 @@ function PointsLeft({ left, saveState, onRetry }: LeftProps) {
         </div>
       ) : (
         <p className="note">
-          {saveState === "saving" ? "Saving…" : "Saved. Only you can see them."}
+          {saveState === "saving"
+            ? "Saving…"
+            : `Saved. ${isReady ? "Seal them below when you’re ready." : "Only you can see them."}`}
         </p>
       )}
     </div>
@@ -142,7 +158,7 @@ type ControlProps = Readonly<{
   onChange: (value: number) => void;
 }>;
 
-/** A slider to get close and two buttons to be exact. Both stop at what can be spent. */
+/** Two buttons for quick steps and a slider for anything in between. Both stop at what can be spent. */
 function PointsControl({ name, value, left, isHeld, onChange }: ControlProps) {
   const most = Math.min(MAX_POINTS_ON_ONE, value + left);
 
@@ -157,9 +173,9 @@ function PointsControl({ name, value, left, isHeld, onChange }: ControlProps) {
       <p aria-hidden="true">{countOf(value)}</p>
       <button
         type="button"
-        aria-label={`One less for ${name}`}
+        aria-label={`Five fewer for ${name}`}
         aria-disabled={isHeld || value === 0}
-        onClick={() => set(value - 1)}
+        onClick={() => set(value - STEP)}
       >
         −
       </button>
@@ -176,9 +192,9 @@ function PointsControl({ name, value, left, isHeld, onChange }: ControlProps) {
       />
       <button
         type="button"
-        aria-label={`One more for ${name}`}
+        aria-label={`Five more for ${name}`}
         aria-disabled={isHeld || value === most}
-        onClick={() => set(value + 1)}
+        onClick={() => set(value + STEP)}
       >
         +
       </button>

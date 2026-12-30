@@ -32,12 +32,12 @@ let live: WordOptions;
 let listener: { hear: ReturnType<typeof vi.fn>; finish: ReturnType<typeof vi.fn> };
 let stopMicrophone: ReturnType<typeof vi.fn>;
 
-function phone(secret: string) {
+function phone(secret: string, isFolded = false) {
   return within(
     render(
       <BackendContext value={backend}>
         <StoryDeskProvider secret={secret}>
-          <Stories secret={secret} objectId={objectId} objectName="Clock" />
+          <Stories secret={secret} objectId={objectId} objectName="Clock" isFolded={isFolded} />
         </StoryDeskProvider>
       </BackendContext>,
     ).container,
@@ -428,6 +428,45 @@ describe("a kept Story", () => {
     other.remove();
     play.mockRestore();
     pause.mockRestore();
+  });
+
+  test("can be folded away until someone wants it", async () => {
+    const on = phone(ana, true);
+    const fold = (await on.findByText("Ben’s story", { selector: "summary" })).closest("details")!;
+    expect(fold.open).toBe(false);
+    expect(within(fold).getByText("It chimes.")).toBeTruthy();
+    expect(on.getByRole("button", { name: "Tell a story about Clock" })).toBeTruthy();
+  });
+
+  test("goes quiet when it is folded away, even if the voice was still loading", async () => {
+    vi.stubGlobal("fetch", backend.fetch);
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue();
+    const user = userEvent.setup();
+    const on = phone(ana, true);
+    const fold = (await on.findByText("Ben’s story", { selector: "summary" })).closest("details")!;
+    await user.click(within(fold).getByRole("button", { name: "Listen to Ben’s story", hidden: true }));
+    const player = await on.findByLabelText("Ben’s voice");
+    expect(play).not.toHaveBeenCalled();
+    fold.open = true;
+    fireEvent(fold, new Event("toggle"));
+    fold.open = false;
+    fireEvent(fold, new Event("toggle"));
+    expect(pause.mock.contexts).toContain(player);
+    play.mockRestore();
+    pause.mockRestore();
+  });
+
+  test("unfolds to show a Story you have just told", async () => {
+    const user = userEvent.setup();
+    const on = phone(ana, true);
+    await user.click(await on.findByRole("button", { name: "Tell a story about Clock" }));
+    await user.click(on.getByRole("button", { name: "Type it instead" }));
+    await user.type(type(on), "I broke the key.");
+    await user.click(on.getByRole("button", { name: "Keep this story" }));
+    const fold = (await on.findByText("2 stories", { selector: "summary" })).closest("details")!;
+    await waitFor(() => expect(fold.open).toBe(true));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Your story"));
   });
 
   test("says so when it cannot be loaded, and can try again", async () => {

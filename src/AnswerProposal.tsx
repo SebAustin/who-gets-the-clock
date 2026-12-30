@@ -12,10 +12,10 @@ type Props = Readonly<{ family: Family; secret: string; proposalId: Proposal["id
 /** Accept or ask to talk, below the Proposal. Everyone's answers show beside their names. */
 export function AnswerProposal({ family, secret, proposalId }: Props) {
   return (
-    <div className="checks">
+    <>
       <YourAnswer family={family} secret={secret} proposalId={proposalId} />
       <TimeToTalk family={family} secret={secret} />
-    </div>
+    </>
   );
 }
 
@@ -62,7 +62,7 @@ function YourAnswer({ family, secret, proposalId }: Props) {
 
   // Both buttons stay, so that changing your mind doesn't lose the keyboard's place.
   return (
-    <section className="card" aria-labelledby="answer-heading">
+    <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Your answer</h2>
       <p>
         Accept if you can be at peace with this. If not, ask to talk: it is a gentle way to say no,
@@ -109,7 +109,7 @@ function TimeToTalk({ family, secret }: Omit<Props, "proposalId">) {
   const asking = family.siblings.filter((sibling) => sibling.answer === "talk");
   if (asking.length === 0) return null;
   return (
-    <section className="card" aria-labelledby="talk-heading">
+    <section aria-labelledby="talk-heading">
       <h2 id="talk-heading">Time to talk</h2>
       <p>
         {listOf(peopleOf(asking))} asked for this. Call, or sit down together. You can still agree
@@ -168,6 +168,7 @@ function ChooseAgain({ secret }: { secret: string }) {
       <p>If talking changes what matters to any of you, you can let everyone choose again.</p>
       <button
         type="button"
+        className="outline"
         aria-expanded={isConfirming}
         onClick={() => setIsConfirming(!isConfirming)}
       >

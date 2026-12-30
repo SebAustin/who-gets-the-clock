@@ -61,8 +61,9 @@ function Voice({ story, secret }: { story: Story; secret: string }) {
   useEffect(() => {
     if (!url) return;
     player.current?.focus();
-    // They have already asked to listen. Some phones want another tap, and the controls are there.
-    player.current?.play()?.catch(() => {});
+    // They have already asked to listen, unless they folded the Story away meanwhile. Some phones
+    // want another tap, and the controls are there.
+    if (!player.current?.closest("details:not([open])")) player.current?.play()?.catch(() => {});
     return () => URL.revokeObjectURL(url);
   }, [url]);
 

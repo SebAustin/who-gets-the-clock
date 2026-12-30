@@ -16,9 +16,9 @@ type Props = Readonly<{ family: Family; secret: string }>;
 export function KeepOrDelete({ family, secret }: Props) {
   const starter = family.siblings.find((sibling) => sibling.isStarter);
   return (
-    <section className="next-step checks" aria-label="Keep or delete">
+    <section className="next-step keeping" aria-label="Keep or delete">
       <Download secret={secret} />
-      <div className="card">
+      <div>
         <h2>Deleting</h2>
         <p>
           {family.isSample
@@ -55,13 +55,13 @@ function Download({ secret }: { secret: string }) {
   }
 
   return (
-    <div className="card">
+    <div>
       <h2>Keep the memories</h2>
       <p>
         Save every photo, story and voice as one file on this phone. It opens without this app, and
         nobody’s points are in it.
       </p>
-      <button type="button" aria-disabled={state === "gathering"} onClick={() => void download()}>
+      <button type="button" className="outline" aria-disabled={state === "gathering"} onClick={() => void download()}>
         {state === "gathering" ? "Gathering everything…" : "Download the memories"}
       </button>
       <p className="note" role="status">

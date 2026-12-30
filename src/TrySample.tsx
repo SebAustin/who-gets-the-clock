@@ -29,7 +29,7 @@ export function TrySample() {
   }
 
   return (
-    <section className="card" aria-labelledby="sample-heading">
+    <section className="try" aria-labelledby="sample-heading">
       <h2 id="sample-heading">See how it works, in a minute</h2>
       <p>
         Be Ana. Her brother Ben and sister Cleo have already chosen, so the proposal opens as soon

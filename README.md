@@ -2,7 +2,7 @@
 
 ![The name on a luggage tag tied to a photo of a clock, beside three phones showing who each thing would be for](docs/images/cover.png)
 
-When a parent's home is emptied, the arguments are rarely about money. Who Gets the Clock lets each sibling say privately what matters to them, then opens the same proposal on every phone at the same moment. People choose, and code does the sharing out. No accounts, no money, no auction.
+When a parent's home has to be emptied, somebody wants the clock that Dad wound every Sunday, and often the loudest person gets it. Who Gets the Clock lets each sibling say privately what matters to them, then opens the same proposal on every phone at the same moment. Nobody needs an account, and no money is involved.
 
 **Live app:** <https://flexible-bulldog-205.convex.site>
 
@@ -29,7 +29,7 @@ The app looks for a split where nobody would swap: by their own points, no one p
 
 Sometimes no such split exists, because a clock cannot be cut in half. Then the app takes the highest product over all splits, says plainly that someone would swap, and names what to talk about without saying who it is.
 
-Both answers are exact, not estimates, which is why a family is limited to four people and twelve things. Tests compare them with trying every possible split. If several splits are equally good, a coin flip chooses, and the app says so. More in [the decision](docs/adr/0004-avoid-swaps-first.md).
+Both answers are exact, which is why a family is limited to four people and twelve things. Tests compare them with trying every possible split. If several splits are equally good, a coin flip chooses, and the app says so. More in [the decision](docs/adr/0004-avoid-swaps-first.md).
 
 ## What we measured
 
@@ -43,7 +43,7 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 | Everyone wants the clock | Always ends with something to talk about, for every choice of points tried (over 500) | Automated test |
 | Accessibility | No WCAG 2.2 AA failure found on 15 screens, at phone and laptop size | axe in Chrome |
 
-The families are made up and the numbers are small. They show that the app does what it says, not that real families will find it fair. We have not tested it with a grieving family, with screen reader users, or widely on real phones.
+The families are made up and the numbers are small. They show that the app does what it says. Whether real families find it fair is still unknown: we have not tested it with a grieving family, with screen reader users, or widely on real phones.
 
 ## Privacy, and its limits
 

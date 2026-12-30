@@ -43,14 +43,14 @@ function hintFor({ state, siblings, hasReopened }: Family, hasSeats: boolean): s
     return `You are looking as ${you.name}, whose points are sealed.${next}`;
   }
   if (state === "choosing") {
-    return "You are Ana. Ben and Cleo have already sealed. Read the stories, spread your 100 points, then seal them to open the proposal.";
+    return "You are Ana. Ben and Cleo have sealed already. Once you have sealed your 100 points too, the proposal opens.";
   }
   if (state === "revealing") return "In a real family, every phone is counting down right now.";
   if (state === "proposed" && !hasSeats) {
     return "Open your own check to see what each share is worth to you.";
   }
   if (state === "proposed") {
-    return "Open your own check, then switch seats: everyone sees the same proposal, and only their own points. You can also answer as each of them.";
+    return "Look at your own check, then switch seats. Everyone sees the same proposal and only their own points. You can answer for each of them.";
   }
-  return "That is the whole journey.";
+  return "This family has agreed. That is where the app’s part ends.";
 }

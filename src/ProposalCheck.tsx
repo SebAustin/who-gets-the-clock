@@ -20,7 +20,7 @@ export function WouldAnyoneSwap({ proposal, objects }: SharedProps) {
   }
   if (gapObjectIds.length === 0) {
     return (
-      <section className="card" aria-labelledby="swap-heading">
+      <section aria-labelledby="swap-heading">
         <h2 id="swap-heading">Nobody would swap</h2>
         <p>By the points each of you gave, nobody prefers another person’s share to their own.</p>
       </section>
@@ -30,7 +30,7 @@ export function WouldAnyoneSwap({ proposal, objects }: SharedProps) {
   const names = objects.filter(({ id }) => gapObjectIds.includes(id)).map(({ name }) => name);
   const things = new Intl.ListFormat("en").format(names.map(quoted));
   return (
-    <section className="card" aria-labelledby="swap-heading">
+    <section aria-labelledby="swap-heading">
       <h2 id="swap-heading">Something to talk about</h2>
       <p>
         By the points each of you gave, at least one of you would rather have another person’s
@@ -50,13 +50,13 @@ type OwnProps = SharedProps & Readonly<{ ownCheck: OwnCheck; isShown: boolean; o
 /** Behind a button that looks the same for everyone: families may be sitting side by side. */
 export function OwnCheckCard({ proposal, objects, ownCheck, isShown, onToggle }: OwnProps) {
   return (
-    <section className="card" aria-labelledby="own-heading">
+    <section aria-labelledby="own-heading">
       <h2 id="own-heading">Your own check</h2>
       <p>
         See what each share is worth to you, by your own points. Nobody else in your family is shown
         this, so mind who can see your screen.
       </p>
-      <button type="button" onClick={onToggle}>
+      <button type="button" className="outline" onClick={onToggle}>
         {isShown ? "Hide my own check" : "Show my own check"}
       </button>
       {isShown && ownCheck === null && (
@@ -71,7 +71,7 @@ export function OwnCheckCard({ proposal, objects, ownCheck, isShown, onToggle }:
           <ul className="worth">
             {proposal.shares.map(({ siblingId, name, isYou }) => (
               <li key={siblingId}>
-                {isYou ? "Your" : `${name}’s`} share: {countOf(worthOf(ownCheck, siblingId))}
+                {isYou ? "Your" : `${name}’s`} share: <strong>{countOf(worthOf(ownCheck, siblingId))}</strong>
               </li>
             ))}
           </ul>

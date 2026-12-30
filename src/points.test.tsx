@@ -162,17 +162,17 @@ describe("spreading Points", () => {
     expect(await on.findByText("100 points left")).toBeTruthy();
 
     await give(on, "Clock", 40);
-    await user.click(on.getByRole("button", { name: "One more for Clock" }));
-    await user.click(on.getByRole("button", { name: "One more for Piano" }));
-    await user.click(on.getByRole("button", { name: "One less for Clock" }));
+    await user.click(on.getByRole("button", { name: "Five more for Clock" }));
+    await user.click(on.getByRole("button", { name: "Five more for Piano" }));
+    await user.click(on.getByRole("button", { name: "Five fewer for Clock" }));
 
-    expect(await on.findByText("59 points left")).toBeTruthy();
+    expect(await on.findByText("55 points left")).toBeTruthy();
     await waitFor(async () =>
-      expect((await kept(ben)).points).toEqual({ [objectIds.Clock!]: 40, [objectIds.Piano!]: 1 }),
+      expect((await kept(ben)).points).toEqual({ [objectIds.Clock!]: 40, [objectIds.Piano!]: 5 }),
     );
     cleanup();
     const again = phone(ben);
-    expect(await again.findByText("59 points left")).toBeTruthy();
+    expect(await again.findByText("55 points left")).toBeTruthy();
     expect((await slider(again, "Clock")).value).toBe("40");
   });
 
@@ -181,7 +181,7 @@ describe("spreading Points", () => {
     const user = userEvent.setup();
     const on = phone(ben);
     await give(on, "Clock", 50);
-    const more = on.getByRole("button", { name: "One more for Clock" });
+    const more = on.getByRole("button", { name: "Five more for Clock" });
     expect(more.getAttribute("aria-disabled")).toBe("true");
     await user.click(more);
     expect((await slider(on, "Clock")).value).toBe("50");
@@ -191,6 +191,27 @@ describe("spreading Points", () => {
 
     expect((await slider(on, "Ring")).value).toBe("5");
     expect(on.getByText("0 points left")).toBeTruthy();
+  });
+
+  test("takes a button's five down to what is left, and never below zero", async () => {
+    await openChoosing();
+    const user = userEvent.setup();
+    const on = phone(ben);
+    await give(on, "Clock", 48);
+    await give(on, "Ring", 3);
+    await user.click(on.getByRole("button", { name: "Five more for Clock" }));
+    expect((await slider(on, "Clock")).value).toBe("50");
+    await user.click(on.getByRole("button", { name: "Five fewer for Ring" }));
+    expect((await slider(on, "Ring")).value).toBe("0");
+  });
+
+  test("says when they are ready to be sealed, and only then", async () => {
+    await openChoosing();
+    const on = phone(ben);
+    await give(on, "Clock", 50);
+    await on.findByText("Saved. Only you can see them.");
+    await give(on, "Piano", 50);
+    await on.findByText("Saved. Seal them below when you’re ready.");
   });
 
   test("sends only the latest choice when changes come faster than they can be saved", async () => {
@@ -279,7 +300,7 @@ describe("sealing Points", () => {
     await give(on, "Clock", 50);
     await give(on, "Piano", 50);
     await user.click(on.getByRole("button", { name: "Seal my points" }));
-    await user.click(on.getByRole("button", { name: "One less for Clock" }));
+    await user.click(on.getByRole("button", { name: "Five fewer for Clock" }));
     expect(on.queryByRole("button", { name: "Yes, seal them" })).toBeNull();
   });
 
@@ -288,14 +309,14 @@ describe("sealing Points", () => {
     const user = userEvent.setup();
     const on = phone(ben);
     await give(on, "Ring", 1);
-    await on.findByText("Saved. Only you can see them.");
+    await on.findByText(/^Saved\./);
     const release = holdNextSave();
     await give(on, "Ring", 0);
     await give(on, "Clock", 50);
     await give(on, "Piano", 50);
     await user.click(on.getByRole("button", { name: "Seal my points" }));
     release();
-    await on.findByText("Saved. Only you can see them.");
+    await on.findByText(/^Saved\./);
     expect(on.getByRole("button", { name: "Yes, seal them" })).toBeTruthy();
   });
 
@@ -311,7 +332,7 @@ describe("sealing Points", () => {
     await user.click(on.getByRole("button", { name: "Yes, seal them" }));
     release();
     await on.findByRole("alert");
-    await on.findByText("Saved. Only you can see them.");
+    await on.findByText(/^Saved\./);
     expect((await slider(on, "Clock")).value).toBe("50");
     expect((await slider(on, "Piano")).value).toBe("50");
   });
@@ -329,7 +350,7 @@ describe("sealing Points", () => {
     await user.click(on.getByRole("button", { name: "Seal my points" }));
     await user.click(on.getByRole("button", { name: "Yes, seal them" }));
 
-    await user.click(on.getByRole("button", { name: "One less for Clock" }));
+    await user.click(on.getByRole("button", { name: "Five fewer for Clock" }));
     await give(on, "Piano", 7);
     const waiting = on.getByRole("button", { name: "Sealing…" });
     expect(document.activeElement).not.toBe(document.body);
@@ -340,8 +361,8 @@ describe("sealing Points", () => {
     release();
     if (failSealing) {
       await on.findByRole("alert");
-      await user.click(on.getByRole("button", { name: "One less for Clock" }));
-      expect((await slider(on, "Clock")).value).toBe("49");
+      await user.click(on.getByRole("button", { name: "Five fewer for Clock" }));
+      expect((await slider(on, "Clock")).value).toBe("45");
       expect(on.queryByRole("alert")).toBeNull();
     } else {
       await on.findByRole("heading", { name: "Your points are sealed" });
@@ -365,7 +386,7 @@ describe("sealing Points", () => {
     const on = phone(ben);
     await give(on, "Clock", 50);
     await give(on, "Piano", 50);
-    await on.findByText("Saved. Only you can see them.");
+    await on.findByText(/^Saved\./);
     await user.click(on.getByRole("button", { name: "Seal my points" }));
     vi.spyOn(backend, "mutation").mockRejectedValueOnce(new Error("offline"));
     await user.click(on.getByRole("button", { name: "Yes, seal them" }));

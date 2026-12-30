@@ -67,7 +67,7 @@ export function ProposalPage({ secret, family, isReveal }: Props) {
           />
         )}
       </div>
-      <div className="checks">
+      <div className="sheet">
         <WouldAnyoneSwap proposal={proposal} objects={objects} />
         <OwnCheckCard
           proposal={proposal}
@@ -76,16 +76,16 @@ export function ProposalPage({ secret, family, isReveal }: Props) {
           isShown={isCheckShown}
           onToggle={() => setIsCheckShown(!isCheckShown)}
         />
+        {family.state === "proposed" && (
+          // The key drops a half-given answer when another Proposal takes this one's place.
+          <AnswerProposal
+            key={proposal.id}
+            family={family}
+            secret={secret}
+            proposalId={proposal.id}
+          />
+        )}
       </div>
-      {family.state === "proposed" && (
-        // The key drops a half-given answer when another Proposal takes this one's place.
-        <AnswerProposal
-          key={proposal.id}
-          family={family}
-          secret={secret}
-          proposalId={proposal.id}
-        />
-      )}
     </>
   );
 }
