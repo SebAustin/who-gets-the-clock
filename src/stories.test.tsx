@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { Blob as NodeBlob } from "node:buffer";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -400,6 +400,34 @@ describe("a kept Story", () => {
     expect(player.getAttribute("src")).toBe("blob:voice");
     await waitFor(() => expect(document.activeElement).toBe(player));
     expect(fetched.mock.calls[0]![0]).not.toContain(ana);
+  });
+
+  test.each([
+    ["starts after one tap", () => Promise.resolve()],
+    ["still has its controls when the phone won't start it", () => Promise.reject(new Error("NotAllowedError"))],
+  ])("%s", async (_, answer) => {
+    vi.stubGlobal("fetch", backend.fetch);
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(answer);
+    const on = phone(ana);
+    await userEvent.setup().click(await on.findByRole("button", { name: "Listen to Ben’s story" }));
+    const player = await on.findByLabelText("Ben’s voice");
+    await waitFor(() => expect(play.mock.contexts).toEqual([player]));
+    expect(on.queryByRole("alert")).toBeNull();
+    play.mockRestore();
+  });
+
+  test("stops another voice when it starts", async () => {
+    vi.stubGlobal("fetch", backend.fetch);
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue();
+    const other = document.body.appendChild(document.createElement("audio"));
+    const on = phone(ana);
+    await userEvent.setup().click(await on.findByRole("button", { name: "Listen to Ben’s story" }));
+    fireEvent.play(await on.findByLabelText("Ben’s voice"));
+    expect(pause.mock.contexts).toEqual([other]);
+    other.remove();
+    play.mockRestore();
+    pause.mockRestore();
   });
 
   test("says so when it cannot be loaded, and can try again", async () => {

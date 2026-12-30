@@ -1,5 +1,5 @@
 import { useMutation } from "convex/react";
-import { useEffect, useRef, useState } from "react";
+import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { messageFrom } from "./lib/errors";
 import { fetchPrivateFile } from "./lib/privateFiles";
@@ -45,6 +45,13 @@ export function StoryCard({ story, objectName, secret, takeFocus, onDeleting }: 
   );
 }
 
+/** Two voices at once would be hard to listen to. */
+function stopOthers({ currentTarget }: SyntheticEvent<HTMLAudioElement>) {
+  for (const other of document.querySelectorAll("audio")) {
+    if (other !== currentTarget) other.pause();
+  }
+}
+
 /** Fetched only when someone wants to listen, because recordings are large. */
 function Voice({ story, secret }: { story: Story; secret: string }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -54,6 +61,8 @@ function Voice({ story, secret }: { story: Story; secret: string }) {
   useEffect(() => {
     if (!url) return;
     player.current?.focus();
+    // They have already asked to listen. Some phones want another tap, and the controls are there.
+    player.current?.play()?.catch(() => {});
     return () => URL.revokeObjectURL(url);
   }, [url]);
 
@@ -72,7 +81,7 @@ function Voice({ story, secret }: { story: Story; secret: string }) {
   const whose = story.isYours ? "your" : `${story.speaker}’s`;
   if (url) {
     const label = story.isYours ? "Your voice" : `${story.speaker}’s voice`;
-    return <audio ref={player} controls src={url} aria-label={label} tabIndex={0} />;
+    return <audio ref={player} controls src={url} aria-label={label} tabIndex={0} onPlay={stopOthers} />;
   }
   return (
     <>

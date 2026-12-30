@@ -93,7 +93,7 @@ function IsItYou({ proposal, objects, ownCheck }: IsItYouProps) {
     const hasGap = proposal.gapObjectIds !== null && proposal.gapObjectIds.length > 0;
     return (
       <p>
-        {hasGap && <strong>This isn’t about you. </strong>}
+        {hasGap && <strong>Someone else would rather swap. </strong>}
         No other share is worth more to you than yours.
       </p>
     );

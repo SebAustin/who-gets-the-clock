@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-30T09:57:31Z
+- **Last updated:** 2026-12-30T10:58:08Z
 
 ## Partner evidence
 
@@ -50,5 +50,11 @@ The whole journey now looks like a kitchen table: photos and handwritten luggage
 ### 2026-12-30 - e472d68
 When something breaks on a phone we cannot see, we hear about it in Sentry, without learning anything about the family. Reports are not scrubbed but built from a short list of harmless facts, checked again on our server, which passes them on so that Sentry never sees anyone's network address. On a local stand-in for Sentry, a real error arrived with the right function and line and nothing the family had typed (`convex/lib/problems.ts`, `convex/lib/sentry.ts`, `src/lib/reports.ts`).
 
-### 2026-12-30 - working tree
+### 2026-12-30 - 25c7ce7
 Prepared the Week 3 entry: a cover image and screens taken from the live app, and a README that says what was measured, how, and what was not (`README.md`, `docs/images/`).
+
+### 2026-12-30 - 3fdfb4f
+Ben and Cleo can be heard in the sample family, in synthetic voices, and the app says the voices are made up (`samples/`, `convex/lib/sampleFiles.ts`, `src/SampleBar.tsx`).
+
+### 2026-12-30 - working tree
+Made a demo video of the live app. While making it, an AI agent that knew nothing about the project walked through both samples, which is not the same as watching a person. From what it found: a voice now starts after one tap where the phone allows it, starting one voice stops another, and the private check says "Someone else would rather swap" instead of "This isn't about you". The README now says that the live words were exact in three of five takes, not always (`src/StoryCard.tsx`, `src/ProposalCheck.tsx`, `README.md`).

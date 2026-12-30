@@ -237,7 +237,7 @@ describe("checking the Proposal with your own Points", () => {
       const own = await phone(name).findByRole("region", { name: "Your own check" });
       looks.push(own.textContent);
       await wait(1);
-      expect(document.body.textContent).not.toMatch(/about you|to you, and yours|Your share:/);
+      expect(document.body.textContent).not.toMatch(/about you|would rather swap|to you, and yours|Your share:/);
     }
     expect(new Set(looks).size).toBe(1);
   });
@@ -280,7 +280,7 @@ describe("checking the Proposal with your own Points", () => {
       expect(seen.textContent).toBe(talk.textContent);
       expect(seen.textContent).toMatch(/may be able to guess/);
       const own = await openOwnCheck(on);
-      expect(within(own).getByText(/This isn’t about you/)).toBeTruthy();
+      expect(within(own).getByText(/Someone else would rather swap/)).toBeTruthy();
       // The list of shares names everyone alike. No sentence may say whose Gap it is.
       const sentences = [...own.querySelectorAll("p")].map((p) => p.textContent).join(" ");
       expect(sentences).not.toMatch(/Cleo/);
@@ -297,7 +297,7 @@ describe("checking the Proposal with your own Points", () => {
     expect(talk.textContent).toMatch(/at least one of you/);
     expect(talk.textContent).toMatch(/No way of sharing these things out would avoid that/);
     expect(talk.textContent).toMatch(/Worth talking about: “Clock” and “Piano”/);
-    expect((await openOwnCheck(onAna)).textContent).toMatch(/This isn’t about you/);
+    expect((await openOwnCheck(onAna)).textContent).toMatch(/Someone else would rather swap/);
     expect((await openOwnCheck(phone("Ben"))).textContent).toMatch(/most in it is “Piano”/);
     expect((await openOwnCheck(phone("Cleo"))).textContent).toMatch(/most in it is “Clock”/);
   });

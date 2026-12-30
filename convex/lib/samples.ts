@@ -17,7 +17,7 @@ type Story = Readonly<{
   object: number;
   speaker: 1 | 2;
   words: string;
-  /** Its recording, in `sampleFiles.ts`. Until there is one, the Story has only words. */
+  /** Its recording, in `sampleFiles.ts`. Without one, the Story has only words. */
   voice: string;
 }>;
 

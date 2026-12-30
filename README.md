@@ -38,7 +38,8 @@ Both answers are exact, not estimates, which is why a family is limited to four 
 | The split is exact | The same answer as trying every possible split, on more than 2,000 made-up families | Automated tests and a longer search |
 | The slowest split we could find | About 60 ms of processor time, for four people and twelve things | Searched for the hardest cases |
 | The reveal reaches everyone together | Four connections heard within a few milliseconds of each other | Live server, measured from one computer |
-| First words while telling a story | About 1 to 2.5 seconds, and the final text word for word | Live app, one sample sentence in a computer voice |
+| First words while telling a story | About 1 to 2.5 seconds | Live app, one sample sentence in a computer voice |
+| Getting the words right | Word for word in three of five takes; one or two words wrong in the others. People can correct them before anyone else sees them | Live app, short sentences in computer voices |
 | Everyone wants the clock | Always ends with something to talk about, for every choice of points tried (over 500) | Automated test |
 | Accessibility | No WCAG 2.2 AA failure found on 15 screens, at phone and laptop size | axe in Chrome |
 
