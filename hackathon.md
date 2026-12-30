@@ -76,3 +76,6 @@ The first screen now asks "Who gets the clock?", and three luggage tags turn ove
 
 ### 2026-12-30 - 9cc498e
 GitHub now checks every screen on every push, for accessibility and for anything that sticks out, at three sizes. The new size, a phone 320 pixels wide, found six screens that ran off the side when text was twice as large, and they are fixed. One command puts the app online, and only a commit that GitHub has passed. Another asks for a key without showing it, and a check before each commit stops keys from going in (`.github/workflows/check.yml`, `playwright.config.ts`, `src/styles/`, `tools/release.ts`, `tools/setKey.ts`, `tools/findSecrets.ts`).
+
+### 2026-12-30 - 3831d49
+After every release, a browser now goes through the sample families on the live site: sealing, the reveal on two phones, and the voices. A linter looks for forgotten `await`s and wrongly used React hooks on every push. Its first run found no bug a visitor would have met (`tools/checkLive.ts`, `tools/release.ts`, `browser/sample.journey.ts`, `.oxlintrc.json`).
