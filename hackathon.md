@@ -13,7 +13,7 @@
 - **Auth:** Other (one-time invites that become private links, stored as hashes; no accounts)
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-28T12:59:17Z
-- **Last updated:** 2026-12-30T11:37:46Z
+- **Last updated:** 2026-12-30T12:18:18Z
 
 ## Partner evidence
 
@@ -64,3 +64,6 @@ GitHub now plays both sample families in a real browser on every push, against a
 
 ### 2026-12-30 - b2b44f8
 The result can be seen at a glance: small prints side by side on a phone, one column per person on a laptop, with stories folded until someone opens them. On a phone the page went from about six screens to four. What the app found, your own check and your answer now share one sheet of paper. The plus and minus buttons move five points at a time, and the count says when points can be sealed (`src/Stories.tsx`, `src/ChoosePoints.tsx`, `src/ProposalPage.tsx`, `src/styles/`).
+
+### 2026-12-30 - a87875d
+Ticking an answer no longer moves the two answer buttons. The cover and the row of screens were taken again to show the new layout, and the demo video was filmed again with shorter narration (`src/styles/screens.css`, `docs/images/`).
